@@ -146,7 +146,7 @@ Both are documented in `docs/BUILD_LOG.md`. The AFTER development numbers are op
   - the two rule fixes in `rules.py` (`a83433a`, `6e2fde9`);
   - the build log (`docs/BUILD_LOG.md`), this document and the README's OpenBuild update section.
 
-All OpenBuild evaluation work, documentation and the updated guided-demo closing step are consolidated into the single planned v1.1.0 release. No separate follow-up release is planned for this branch.
+The OpenBuild evaluation work, documentation and updated guided-demo closing step were released as v1.1.0. The guided-demo audio compatibility fix was released as v1.1.1.
 
 The model file and the 400-message training data were not changed. `model.pkl` is not tracked by git, so its SHA-256 is recorded in `eval/RESULTS.md` instead.
 
@@ -163,7 +163,7 @@ The model file and the 400-message training data were not changed. `model.pkl` i
 
 ## How the main feature was tested
 
-- **Automated tests:** 41 pass. That is the original 37, also confirmed by running the suite on an extracted copy of tag `pre-openbuild`, plus 4 tests for the evaluation runner. The suite was re-run after each rule fix.
+- **Automated tests:** 42 pass. That is the original 37, confirmed on an extracted copy of tag `pre-openbuild`, plus 4 evaluation-runner tests and 1 guided-demo audio compatibility regression test.
 - **Evaluation runner:** `python eval/run_eval.py` calls the same `model.check_message()` the app uses. It produced development BEFORE/AFTER, scam-only held-out, genuine-only held-out and combined held-out reports. No held-out result was used for tuning.
 - **Original-rule comparison:** a temporary script loaded `pre-openbuild:rules.py` with `git show`, without editing the repo. Original and frozen current rules produced identical combined held-out results.
 - **Side-effect check:** a comparison script ran the old and new rules on the training, challenge, validation, app-example and demo messages. Neither fix changed a flag or a risk level there. Short test phrases showed where the fixes do and don't fire.

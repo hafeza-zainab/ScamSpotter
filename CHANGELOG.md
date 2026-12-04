@@ -4,9 +4,19 @@ All notable changes to ScamSpotter are recorded here.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased] (planned v1.1.0)
+## [Unreleased]
 
-OpenBuild upgrade, including the evaluation work, documentation and updated demo step, on branch `openbuild-eval`. It is not tagged yet.
+## [v1.1.1] - 2026-12-04
+
+### Fixed
+
+- Restored guided-demo narration on Streamlit 1.67 by removing the unsupported `key` argument from `streamlit.components.v1.html()`.
+- Normal demo timing now waits for each narration clip instead of collapsing to about ten seconds when the audio component fails.
+- Added a regression test whose mock accepts only the real `components.html()` parameters.
+
+## [v1.1.0] - 2026-12-04
+
+OpenBuild upgrade, including the evaluation work, documentation and updated demo step.
 
 ### Evaluation
 
@@ -35,7 +45,7 @@ OpenBuild upgrade, including the evaluation work, documentation and updated demo
 - `eval/RESULTS.md` and seven JSON reports: development BEFORE/AFTER, scam-only held-out, genuine-only held-out and combined held-out results, including original v1.0.0 comparisons.
 - `docs/FAILURE_CASES.md`: analysis of three misclassified evaluation messages.
 - `docs/OPENBUILD_SUBMISSION.md` and an "OpenBuild update" section in `README.md`.
-- A guided-demo closing step that reads the combined held-out and development AFTER metrics from `eval/RESULTS.md` at run time. It is part of the same planned v1.1.0 release.
+- A guided-demo closing step that reads the combined held-out and development AFTER metrics from `eval/RESULTS.md` at run time.
 
 ### Changed
 
@@ -59,5 +69,7 @@ This is the app as submitted to STEM2Connect on 7 November. It is the same commi
 - README with an AI-tools disclosure.
 
 <!-- These links resolve once the tag and branch are pushed to GitHub. -->
-[Unreleased]: https://github.com/hafeza-zainab/ScamSpotter/compare/v1.0.0...openbuild-eval
+[Unreleased]: https://github.com/hafeza-zainab/ScamSpotter/compare/v1.1.1...main
+[v1.1.1]: https://github.com/hafeza-zainab/ScamSpotter/compare/v1.1.0...v1.1.1
+[v1.1.0]: https://github.com/hafeza-zainab/ScamSpotter/compare/v1.0.0...v1.1.0
 [v1.0.0]: https://github.com/hafeza-zainab/ScamSpotter/releases/tag/v1.0.0

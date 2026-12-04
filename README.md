@@ -123,7 +123,8 @@ The model file and the 400-message training data were not changed. Kiro wrote th
 ## Version history
 
 - **v1.0.0**: the app as submitted to STEM2Connect (same commit as tag `pre-openbuild`).
-- **v1.1.0** (planned): one OpenBuild release containing the evaluation tooling and sets, held-out and development results, failure analysis, rule fixes, documentation and updated guided-demo closing step.
+- **v1.1.0**: the OpenBuild release with evaluation tooling and sets, held-out and development results, failure analysis, rule fixes, documentation and the updated guided-demo closing step.
+- **v1.1.1**: guided-demo audio and Normal-speed timing hotfix for Streamlit 1.67.
 
 Details are in [CHANGELOG.md](CHANGELOG.md).
 

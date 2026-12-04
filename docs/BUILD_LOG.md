@@ -425,3 +425,19 @@ No push, merge, main change, v1.1.0/v1.2.0 tag or post-held-out fix was made.
 - Replaced the review prompt with Zainab Malik's completed review statement.
 - Linked README's `pre-openbuild` reference to `https://github.com/hafeza-zainab/ScamSpotter/tree/pre-openbuild`.
 - Verified `eval/holdout_messages.csv` still has SHA-256 `B938361686D07F44CDA963D987B3D26477214515E70C765808E407E894EA13C4` and git blob `2739a18eaeb6212e4ace14a9a097c965ecf58a69`, exactly matching its creation commit `cdc36ab`. Its author-supplied scam wording has not changed.
+
+## 2026-12-04 — v1.1.1 guided-demo audio hotfix
+
+The release recording exposed the same issue a user saw in the live app: Sound appeared checked and speed appeared Normal, but the demo reached its final step in about ten seconds with no narration.
+
+**Root cause:** `play_scene_audio()` passed `key=` to `streamlit.components.v1.html()`. Streamlit 1.67's real signature has no `key` parameter, so every scene raised `TypeError` before creating its audio component. The outer optional-audio handler continued with zero audio duration, which also collapsed scene timing.
+
+**Fix:** removed only the unsupported argument and added `test_scene_audio_uses_supported_streamlit_html_arguments`. Its mock has the same supported keyword-only shape as the real API, so reintroducing `key` fails the test.
+
+**Checks:**
+
+- Audio test file: 16 passed.
+- Full suite: 42 passed.
+- Before Render redeployed, the live demo reached the final step in 9.6 seconds with 0 audio play calls.
+- After Render redeployed commit `2be02ce`, the live demo made 10 audio play calls; all 10 resolved and 0 were rejected. It reached the final step after 84.6 seconds and completed after 96.1 seconds at Normal speed.
+- The combined metrics, held-out failure and limitations remained present on the final step.
