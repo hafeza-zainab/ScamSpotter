@@ -53,6 +53,38 @@ def test_audio_data_uri_is_cached_per_file():
     assert demo._audio_data_uri.cache_info().hits == 1
 
 
+def test_scene_audio_uses_supported_streamlit_html_arguments(monkeypatch):
+    """Reject unsupported kwargs such as the removed components.html key."""
+    audio_file = demo.scene_audio_path(1)
+    calls = []
+
+    def supported_html(markup, width=None, height=None, scrolling=False, *, tab_index=None):
+        calls.append({
+            "markup": markup,
+            "width": width,
+            "height": height,
+            "scrolling": scrolling,
+            "tab_index": tab_index,
+        })
+
+    class Placeholder:
+        def empty(self):
+            pass
+
+        def container(self):
+            return nullcontext()
+
+    monkeypatch.setattr(demo, "scene_audio_path", lambda _number: audio_file)
+    monkeypatch.setattr(demo, "audio_duration_seconds", lambda _path: 5.5)
+    monkeypatch.setattr(demo.components, "html", supported_html)
+
+    assert demo.play_scene_audio(Placeholder(), 1, sound_enabled=True) == 5.5
+    assert len(calls) == 1
+    assert calls[0]["height"] == 0
+    assert calls[0]["scrolling"] is False
+    assert "new Audio(" in calls[0]["markup"]
+
+
 def test_sound_off_clears_placeholder_without_creating_component(monkeypatch):
     audio_file = demo.scene_audio_path(1)
     monkeypatch.setattr(demo, "scene_audio_path", lambda _number: audio_file)

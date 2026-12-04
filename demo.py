@@ -213,7 +213,6 @@ def play_scene_audio(placeholder, scene_number: int, sound_enabled: bool) -> flo
                 markup,
                 height=0,
                 scrolling=False,
-                key=f"demo-narration-{scene_number}",
             )
         return duration
     except (OSError, ValueError):
