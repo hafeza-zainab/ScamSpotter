@@ -193,3 +193,27 @@ Precision 1.000, recall 0.933, F1 0.966. Confusion matrix: genuine 20 and 0, sca
 
 - Twice, a test run ended with exit code -1 and no pytest output, and the second time the terminal showed `^C`. That points to an interrupted terminal rather than a failing test. Each time an immediate re-run passed 41 of 41.
 - `model.pkl` and `data/messages.csv` kept the hashes logged above throughout Steps 0 to 4.
+
+## 2026-12-04 — OpenBuild evaluation run, Steps 5 and 6
+
+### Step 5: local checks
+
+| Check | Result |
+|---|---|
+| Full test suite | 41 passed. The per-file counts are 3 `test_app_state`, 6 `test_demo`, 15 `test_demo_audio`, 6 `test_model`, 7 `test_rules` and 4 `test_run_eval`. |
+| Original tests | 37 passed on an extracted copy of tag `pre-openbuild`, run in a temp folder with a copy of the same `model.pkl` |
+| Streamlit smoke test | Started headless on free port 53084. `/_stcore/health` returned `ok` and `GET /` returned HTTP 200. The server was then stopped, the port was free afterwards, and no Streamlit process was left running. |
+| Page script | Streamlit AppTest ran `app.py` with 0 exceptions. Clicking "Fake KYC warning" and **Check message** showed a High risk panel with 3 red-flag lines. |
+| `model.check_message()` | The high-risk sample (app example "Fake KYC warning") scored High (1.0) with 3 flags. The low-risk sample (app example "Safe OTP notice") scored Low (0.084) with no flags. |
+| Rules-only fallback | With `MODEL_FILE` and `DATA_FILE` pointed at missing paths, `result_view.analyze_message()` returned `model_available=False`, Medium for the KYC sample (3 flags) and Low for the OTP notice. No model file was written. |
+| Secrets scan of `git diff pre-openbuild` | No keys, tokens, private keys, credential assignments, `.env` or secret-like files, Indian mobile numbers, email addresses or links outside `.example`. The long-token and long-digit patterns matched only SHA-256 hashes, long test-function names, one word list, dates and unrounded metric values. No tracked `.env` or secrets file exists. |
+| `git diff pre-openbuild --stat` | 10 files changed: `docs/BUILD_LOG.md`, `docs/FAILURE_CASES.md`, `eval/RESULTS.md`, `eval/messages.csv`, `eval/results_before.json`, `eval/results_after.json`, `eval/run_eval.py` (Phase A), `rules.py`, `tests/fixtures/eval_sample.csv` and `tests/test_run_eval.py`. |
+| Protected files | Unchanged since `pre-openbuild`: `data/` (training and challenge data, generator), `requirements*.txt`, the app UI files (`app.py`, `app_state.py`, `result_view.py`, `demo.py`, `explanation.py`), `model.py`, `.streamlit/`, `assets/` and the original tests. The repo has no Render or deployment config file. |
+| `model.pkl` (untracked) | SHA-256 `8A5D91F3439B88931958A4133A62FEA41047862EFCD5497799CE58FB0CF856BB`, the same as the logged value |
+| `data/messages.csv` | SHA-256 `A4C17C730FB7B62140EEB39A5E750C437CEB0DDC46F4390351D9D5ADCACC8FD2`, the same as the logged value |
+| `eval/messages.csv` | SHA-256 `986CDAE8C9ECF7E4143C9B571667A96DEB467B68A317E4A4EFE558A302B2E520`, the same as at the start. Its only commit is `09f1815`. |
+
+### Step 6: docs
+
+- `docs/OPENBUILD_SUBMISSION.md` covers the Devpost text: idea, features, method, three examples copied from real `result_view.analyze_message()` output, the evaluation with numbers copied from `eval/RESULTS.md`, stack, datasets and credits, the AI disclosure, the pre-existing and new split, limitations, testing, and the team placeholder `[YOUR NAME]`.
+- `README.md` has a new "OpenBuild update" section with the same split and the placeholder `TODO-add-link-to-tag` for the tag link. No other README text changed.

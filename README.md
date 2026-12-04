@@ -101,6 +101,22 @@ In the latest local run:
 
 These are small educational checks, not evidence of real-world accuracy. The generated examples share templates, so the random held-out split can be overly optimistic. The challenge set is also too small to represent the variety of real messages. Treat both scores as snapshots of these specific examples, not a guarantee of performance.
 
+## OpenBuild update
+
+For the AI OpenBuild hackathon, this project is split into pre-existing work and new work.
+
+- **Pre-existing:** the repository at tag [`pre-openbuild`](TODO-add-link-to-tag) (commit `874375a`). It was built for STEM2Connect and previously submitted there on 7 November. It contains the app, classifier, rules, rules-only fallback, template-based explanation, guided demo, synthetic training data and 37 tests.
+- **New, on branch `openbuild-eval`:**
+  - an evaluation runner with its tests (`eval/run_eval.py`, `tests/test_run_eval.py`, `tests/fixtures/eval_sample.csv`);
+  - a 50-message evaluation set (`eval/messages.csv`);
+  - BEFORE and AFTER results (`eval/RESULTS.md`);
+  - failure analysis (`docs/FAILURE_CASES.md`);
+  - two small rule fixes in `rules.py`;
+  - a build log (`docs/BUILD_LOG.md`);
+  - submission notes (`docs/OPENBUILD_SUBMISSION.md`).
+
+The model file and the 400-message training data were not changed. Kiro, an AI assistant, wrote the evaluation messages and did the later OpenBuild steps. See `docs/OPENBUILD_SUBMISSION.md` for the full disclosure. The evaluation results describe 50 fictional messages only. They are not real-world accuracy figures.
+
 ## Limitations
 
 - The model learns from a small, synthetic dataset and may not recognize new scam tactics, local language variations, or misspellings.
