@@ -271,3 +271,36 @@ One observation, left unchanged: on scene 6 the template explanation says the mo
 - 41 tests passed.
 - Streamlit started headless on port 49184. Health returned `ok` and `GET /` returned HTTP 200. The server was stopped and no process was left.
 - A full demo run in AppTest (Fast, sound off) finished with 0 exceptions, no demo errors logged, and the "Demo complete" message.
+
+## 2026-12-04 — Author-written held-out evaluation, Steps 0 and 1
+
+### Held-out file creation (commit `cdc36ab`)
+
+The author supplied 50 messages, and every supplied message is a scam. The request also asked for about 30 scam and 20 genuine messages, but no genuine messages were supplied. Kiro preserved the truthful labels instead of mislabelling 20 scams or inventing AI-written messages and calling them author-written.
+
+Before the file's first commit, Kiro mechanically replaced live-looking domains, phone numbers and the UPI handle with `.example`, masked or invalid placeholders. The scam wording and scenarios remain author-supplied. The file was then committed with the requested subject, `Add author-written held-out evaluation set`, and treated as read-only.
+
+### Step 0: preflight
+
+| Check | Result |
+|---|---|
+| Branch and worktree | `openbuild-eval`, clean at frozen commit `cdc36ab` |
+| Tests | 41 passed |
+| Held-out format | UTF-8 without BOM; header exactly `text,label`; every message field double-quoted |
+| Held-out labels | 50 `scam`, 0 `genuine`; no invalid label |
+| Empty or duplicate data | 0 empty texts, 0 duplicate rows, 0 duplicate texts |
+| Exact training duplicates | 0 against the 400-message training data |
+| Exact development duplicates | 0 against `eval/messages.csv` |
+| `eval/holdout_messages.csv` SHA-256 at start | `B938361686D07F44CDA963D987B3D26477214515E70C765808E407E894EA13C4` |
+| `eval/messages.csv` SHA-256 at start | `986CDAE8C9ECF7E4143C9B571667A96DEB467B68A317E4A4EFE558A302B2E520` |
+| `model.pkl` SHA-256 | `8A5D91F3439B88931958A4133A62FEA41047862EFCD5497799CE58FB0CF856BB` |
+
+The missing genuine class means this set can measure scam recall but cannot test false positives. Its precision value is not evidence about precision on genuine messages.
+
+### Step 1: held-out evaluation
+
+The completed frozen-rules report is `eval/results_holdout.json`: precision 1.000, recall 0.760 and F1 0.864; confusion matrix `[[0, 0], [12, 38]]` for labels `[genuine, scam]`. All 12 misses are scam messages rated Low. `eval/RESULTS.md` lists every miss and the unrounded values.
+
+The intended one-time command needed terminal-encoding retries. Two invocations performed predictions and then failed while Python tried to print `₹` through Windows CP-1252; neither wrote a report, and no classification was inspected. Running the same command with `PYTHONUTF8=1` produced the only saved report. No code, rule, model or data changed between attempts, and no tuning followed.
+
+A separate no-edit comparison loaded `pre-openbuild:rules.py` with `git show` and wrote `eval/results_holdout_v1.json`. The original v1.0.0 rules produced the same metrics, confusion matrix, misses, flags and risk levels as the frozen current rules. The two development-set fixes had no effect on any held-out message.
