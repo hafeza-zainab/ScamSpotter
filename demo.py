@@ -4,6 +4,7 @@ import html
 import base64
 from functools import lru_cache
 import logging
+import re
 import time
 from pathlib import Path
 
@@ -14,6 +15,7 @@ from model import warm_model
 from result_view import analyze_message, render_result
 
 AUDIO_DIR = Path(__file__).parent / "assets" / "audio"
+RESULTS_FILE = Path(__file__).parent / "eval" / "RESULTS.md"
 VOICE = "en-IN-NeerjaNeural"
 LOGGER = logging.getLogger(__name__)
 
@@ -85,6 +87,58 @@ SCENES = [
         "wait_time": 1.0,
     },
 ]
+
+# Closing step shown after SCENES. It has no narration audio. The metrics are
+# read from eval/RESULTS.md when the demo runs; the failure case summarises
+# case 3 in docs/FAILURE_CASES.md.
+EVALUATION_STEP = {
+    "caption": "How well does it work?",
+    "failure_case": (
+        "Still missed: “This is the Cyber Crime Branch. A parcel with illegal items was "
+        "booked using your Aadhaar. Stay on this video call and transfer your savings to "
+        "the verification account to avoid arrest.” This scam gets a Low risk because "
+        "neither the training data nor the rules cover this scam type yet."
+    ),
+    "limits": (
+        "Limits: these numbers come from only 50 fictional messages written by one author "
+        "(an AI assistant), and the rule fixes were tuned on the same messages. They are "
+        "not real-world accuracy."
+    ),
+    "wait_time": 10.0,
+}
+
+
+def read_after_metrics(path: Path = RESULTS_FILE) -> dict[str, str] | None:
+    """Return AFTER precision, recall and F1 exactly as written in eval/RESULTS.md."""
+    try:
+        text = path.read_text(encoding="utf-8")
+    except OSError:
+        return None
+    _, found, rest = text.partition("### Metrics, before and after")
+    if not found:
+        return None
+    table = rest.split("\n#", 1)[0]
+    metrics = {}
+    for name in ("Precision", "Recall", "F1"):
+        # Rows look like: | Recall | 0.867 (26 of 30) | 0.933 (28 of 30) |
+        match = re.search(rf"^\| {name} \| [^|\n]+ \| ([^|\n]+?) \|", table, flags=re.MULTILINE)
+        if match is None:
+            return None
+        metrics[name] = match.group(1).strip()
+    return metrics
+
+
+def evaluation_step_markdown(metrics: dict[str, str] | None) -> str:
+    """Build the closing step text, pointing to the results file if it is unreadable."""
+    if metrics is None:
+        numbers = "The evaluation results are in eval/RESULTS.md."
+    else:
+        numbers = (
+            "On the 50-message evaluation set, after two rule fixes: "
+            f"precision **{metrics['Precision']}**, recall **{metrics['Recall']}**, "
+            f"F1 **{metrics['F1']}** (scam is the positive class)."
+        )
+    return "\n\n".join([numbers, EVALUATION_STEP["failure_case"], EVALUATION_STEP["limits"]])
 
 
 def wait(seconds: float, speed: float, on_tick=None) -> None:
@@ -225,7 +279,8 @@ def run_demo(speed: float = 1.0, sound_enabled: bool = True) -> None:
     preparation_caption.empty()
 
     started_at = time.monotonic()
-    total_steps = len(SCENES)
+    # The closing evaluation step follows the scenes.
+    total_steps = len(SCENES) + 1
     caption_placeholder = st.empty()
     progress_bar = st.progress(0.0)
     # Keep narration in its own slot before the content area. It never shares or
@@ -304,6 +359,22 @@ def run_demo(speed: float = 1.0, sound_enabled: bool = True) -> None:
                 scene_placeholder.error(
                     "This demo scene could not be displayed. You can still try a message below."
                 )
+
+        # Closing step: evaluation results, one known failure, and the limits.
+        try:
+            audio_placeholder.empty()
+            result_placeholder.empty()
+            progress_bar.progress(1.0)
+            update_caption(total_steps, EVALUATION_STEP["caption"])
+            scene_placeholder.info(EVALUATION_STEP["caption"])
+            message_placeholder.markdown(evaluation_step_markdown(read_after_metrics()))
+            wait(
+                EVALUATION_STEP["wait_time"],
+                speed,
+                lambda: update_caption(total_steps, EVALUATION_STEP["caption"]),
+            )
+        except Exception:
+            LOGGER.exception("Guided demo evaluation step failed")
 
     finally:
         # Clearing the player stops audio on completion and on interruption.
