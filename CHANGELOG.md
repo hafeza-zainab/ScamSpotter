@@ -10,26 +10,27 @@ OpenBuild upgrade, on branch `openbuild-eval`. It is not tagged yet.
 
 ### Evaluation
 
-- **Evaluation set:** `eval/messages.csv` has 50 fictional messages written for this evaluation, 30 scam and 20 genuine. **Kiro (an AI assistant) wrote them at the author's request**, because the author-written file was not available. The author did not write these messages.
-- **Results**, copied from `eval/RESULTS.md` (scam = positive; Medium or High counts as a scam prediction):
+- **Held-out test (reported first):** `eval/holdout_messages.csv` contains 50 author-supplied fictional scam messages and 0 genuine messages. Kiro only replaced live-looking contact details with safe placeholders before the first commit. The frozen current rules produced precision 1.000 (38 of 38), recall 0.760 (38 of 50) and F1 0.864. The original v1.0.0 rules produced the same results. The 12 misses were recorded as-is, and no tuning followed.
+- **Development set:** `eval/messages.csv` contains 50 fictional messages (30 scam, 20 genuine) written by Kiro. It was used to find failures and tune the two rule fixes.
 
-  | Metric | BEFORE | AFTER |
+  | Development metric | BEFORE | AFTER |
   |---|---|---|
   | Precision | 1.000 (26 of 26) | 1.000 (28 of 28) |
   | Recall | 0.867 (26 of 30) | 0.933 (28 of 30) |
   | F1 | 0.929 | 0.966 |
 
-- **Failure cases:** `docs/FAILURE_CASES.md` analyses 3 misclassified messages: a polite Hinglish PIN request, an electricity-disconnection threat, and a "digital arrest" police impersonation.
-- **Rule fixes:** two fixes, `a83433a` (polite Hinglish request forms) and `6e2fde9` (electricity and bijli department impersonation). Each is described under "Changed" below and can be reverted on its own.
-- **Limits:** the set has only 50 messages from one author, and that author is an AI assistant. The AFTER numbers were tuned on the same set, so they are optimistic. These numbers are not real-world accuracy.
+- **Failure cases:** `docs/FAILURE_CASES.md` keeps the 3 analysed development-set failures and lists all 12 held-out misses without proposing more tuning.
+- **Rule fixes:** two development-set fixes, `a83433a` (polite Hinglish request forms) and `6e2fde9` (electricity and bijli department impersonation). Each is described under "Changed" below and can be reverted on its own.
+- **Limits:** both sets have only 50 messages and one author per set. The development AFTER numbers were tuned on that same AI-written set, so they are optimistic. The held-out set has no genuine examples, so it measures scam recall but cannot test false positives. None of these numbers is real-world accuracy.
 
 ### Added
 
 - `eval/run_eval.py`: a local evaluation runner. It calls the app's existing `model.check_message()` on a labelled CSV and reports precision, recall, F1, a confusion matrix and every misclassified message, without retraining the model.
 - `tests/fixtures/eval_sample.csv` and `tests/test_run_eval.py`: a six-row fictional fixture and tests for the runner's report shape, metric maths, file output and CSV validation.
 - `docs/BUILD_LOG.md`: a step-by-step log of the OpenBuild work.
-- `eval/messages.csv`: a 50-message fictional evaluation set (30 scam, 20 genuine; English and Hinglish), written by Kiro (an AI assistant) at the author's request.
-- `eval/RESULTS.md`, `eval/results_before.json` and `eval/results_after.json`: evaluation results before and after the rule fixes.
+- `eval/messages.csv`: an AI-written 50-message fictional development set (30 scam, 20 genuine; English and Hinglish), used to find failures and tune the two rule fixes.
+- `eval/holdout_messages.csv`: an author-supplied 50-message held-out set (50 scam, 0 genuine), evaluated with frozen rules and not used for tuning.
+- `eval/RESULTS.md` and four JSON reports: development results before and after the fixes, plus held-out results for the frozen current and original v1.0.0 rules.
 - `docs/FAILURE_CASES.md`: analysis of three misclassified evaluation messages.
 - `docs/OPENBUILD_SUBMISSION.md` and an "OpenBuild update" section in `README.md`.
 

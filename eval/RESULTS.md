@@ -176,7 +176,7 @@ A comparison script ran the rules from `pre-openbuild` and the fixed rules on ev
 
 These sets are small and synthetic, so the comparison cannot rule out side effects. Short test phrases that Kiro wrote show one side effect of the electricity fix, `6e2fde9`. Genuine-sounding notices that mention an electricity or power department now get the impersonation flag. "Our power department officer will visit to read the meter." now scores Medium. `docs/BUILD_LOG.md` lists the test phrases and their results.
 
-## Limits
+## Development set limits (AI-written, used for tuning)
 
 - **Small set.** There are only 50 messages, so one message more or less changes the metrics visibly.
 - **One author, and not a person.** One AI assistant wrote every message. Its wording habits shape the whole set, and no second person has reviewed the labels.

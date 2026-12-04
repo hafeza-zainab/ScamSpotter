@@ -304,3 +304,12 @@ The completed frozen-rules report is `eval/results_holdout.json`: precision 1.00
 The intended one-time command needed terminal-encoding retries. Two invocations performed predictions and then failed while Python tried to print `₹` through Windows CP-1252; neither wrote a report, and no classification was inspected. Running the same command with `PYTHONUTF8=1` produced the only saved report. No code, rule, model or data changed between attempts, and no tuning followed.
 
 A separate no-edit comparison loaded `pre-openbuild:rules.py` with `git show` and wrote `eval/results_holdout_v1.json`. The original v1.0.0 rules produced the same metrics, confusion matrix, misses, flags and risk levels as the frozen current rules. The two development-set fixes had no effect on any held-out message.
+
+### Step 2: documentation wording
+
+- `eval/RESULTS.md` now reports the author-supplied held-out test first, then labels the existing figures as the AI-written development set's BEFORE and AFTER results. No development number changed.
+- `docs/OPENBUILD_SUBMISSION.md` puts held-out figures first, then the development comparison. It states the authorship, tuning status and limitations of both sets.
+- `CHANGELOG.md` and the README distinguish the AI-written development set from the author-supplied held-out set. The README version history says planned v1.1.0 includes both.
+- `docs/FAILURE_CASES.md` keeps the original 3 analysed development failures and adds a brief list of all 12 held-out misses. No new fix is proposed.
+- The held-out set's 50/0 label imbalance is stated wherever its results appear: it measures scam recall but cannot test false positives, and its precision is not evidence from genuine messages.
+- All metrics added to docs are present in `eval/RESULTS.md`. No real-world accuracy claim was added.

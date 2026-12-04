@@ -61,54 +61,75 @@ The outputs below were produced with `result_view.analyze_message()`, the functi
 
 ## Evaluation for OpenBuild
 
-Every number in this section is copied from `eval/RESULTS.md`, where "scam" is the positive class and a Medium or High risk counts as a scam prediction.
+Every number in this section is copied from `eval/RESULTS.md`. "Scam" is the positive class, and a Medium or High risk counts as a scam prediction.
 
-The evaluation set has 50 fictional messages: 30 scam and 20 genuine. **Kiro, an AI assistant, wrote them at my request** after my own file was not in the repo. They are not messages I wrote or collected.
+### Held-out test first: author-supplied, frozen rules, no tuning afterwards
 
-| Metric | BEFORE (rules as submitted to STEM2Connect) | AFTER (two rule fixes) |
+The repository author supplied 50 fictional scam messages in `eval/holdout_messages.csv`. Kiro only replaced live-looking domains, phone numbers and a UPI handle with safe placeholders before the file's first commit. The rules were then frozen. No result from this set was used to tune the model or rules.
+
+| Metric | Frozen current rules | Original v1.0.0 rules |
+|---|---|---|
+| Precision | 1.000 (38 of 38) | 1.000 (38 of 38) |
+| Recall | 0.760 (38 of 50) | 0.760 (38 of 50) |
+| F1 | 0.864 | 0.864 |
+
+The frozen current and original v1.0.0 rules both produced the confusion matrix `[[0, 0], [12, 38]]` for labels `[genuine, scam]`. All 12 errors were scam messages rated Low. The two development-set rule fixes made no prediction, risk or flag change on the held-out set.
+
+**Important limitation:** all 50 author-supplied messages are scams, with 0 genuine examples. The set measures scam recall but cannot test false positives. Its precision is 1.000 because there are no genuine messages; this does not establish precision on a balanced or real-world sample.
+
+### Development set: AI-written and used for tuning
+
+Kiro wrote `eval/messages.csv`: 50 fictional messages, 30 scam and 20 genuine. Kiro used its BEFORE failures to choose two rule fixes, then ran AFTER on the same set.
+
+| Development metric | BEFORE (original rules) | AFTER (two rule fixes) |
 |---|---|---|
 | Precision | 1.000 (26 of 26) | 1.000 (28 of 28) |
 | Recall | 0.867 (26 of 30) | 0.933 (28 of 30) |
 | F1 | 0.929 | 0.966 |
 
-Confusion matrices (rows are the true label):
+Development confusion matrices (rows are the true label):
 
 | True label | BEFORE: predicted genuine | BEFORE: predicted scam | AFTER: predicted genuine | AFTER: predicted scam |
 |---|---|---|---|---|
 | genuine | 20 | 0 | 20 | 0 |
 | scam | 4 | 26 | 2 | 28 |
 
-- **BEFORE** is the fairer measurement.
-- **AFTER is optimistic.** The two rule fixes were chosen by looking at failures in these same 50 messages, and the same AI assistant wrote the messages and made the fixes.
-- **These are not real-world accuracy figures.** There are only 50 messages, all fictional, from one author.
-
-`docs/FAILURE_CASES.md` explains three failures:
+`docs/FAILURE_CASES.md` explains three development failures:
 
 1. A polite Hinglish request, "PIN daalein". Fixed by fix 1.
 2. An electricity-disconnection threat. Fixed by fix 2.
 3. A "digital arrest" police impersonation. Not fixed: neither the training data nor the rules cover it.
 
-The two rule fixes are:
+The development-set rule fixes are:
 
 - `a83433a`: polite Hinglish request forms such as *batayein*, *daalein* and *bhejiye*.
 - `6e2fde9`: electricity and bijli department impersonation.
 
 Both are in `docs/BUILD_LOG.md` with their diffs. Fix 2 has a known side effect: some genuine notices that mention a power department now get an impersonation flag.
 
+### Evaluation limits
+
+- Each set has only 50 fictional messages and one author: one human author for the held-out scenarios and one AI assistant for the development set.
+- The held-out set has no genuine examples, so it cannot measure false positives.
+- The development AFTER numbers are optimistic because the fixes were selected on that same set.
+- Neither set was sampled from real messages. None of these numbers is real-world accuracy.
+
 ## Stack, datasets and credits
 
 - **Stack:** Python, Streamlit, scikit-learn and joblib. edge-tts generates the demo narration, as a development tool only. The live demo is hosted on Render's free tier.
 - **Training data:** 400 synthetic messages (200 scam, 200 safe) generated from fictional templates by `data/generate_dataset.py`. They are not real messages.
 - **Other checks bundled with the app:** a 10-message challenge set (`data/challenge_messages.csv`) and a manual validation list (`docs/validation_messages.txt`), both fictional.
-- **OpenBuild evaluation set:** `eval/messages.csv`, 50 fictional messages written by Kiro. Links use the reserved `.example` domain, and there are no phone numbers or email addresses.
+- **OpenBuild development set:** `eval/messages.csv`, 50 fictional messages written by Kiro (30 scam, 20 genuine), used to select the two rule fixes.
+- **OpenBuild held-out set:** `eval/holdout_messages.csv`, 50 fictional scam scenarios supplied by the repository author. Kiro only sanitized contact details before its first commit. It was not used for tuning.
 - **Credits:** Streamlit, scikit-learn, joblib and edge-tts (en-IN-NeerjaNeural voice). The 1930 helpline and cybercrime.gov.in are India's official cyber-fraud reporting channels.
 
 ## AI-assistance disclosure
 
 - **OpenAI Codex** helped build the original app (scaffolding, synthetic data generator, rules, classifier, Streamlit UI and demo, docs and tests). It also wrote OpenBuild Phase A: `eval/run_eval.py`, its test fixture and its tests.
 - **Kiro** did the later OpenBuild steps:
-  - wrote the 50-message evaluation set;
-  - ran the BEFORE and AFTER evaluations;
+  - wrote the 50-message AI development set;
+  - sanitized contact details in the author's held-out scenarios before their first commit;
+  - ran the development BEFORE/AFTER and frozen held-out evaluations;
   - wrote the failure analysis;
   - made the two rule fixes;
   - ran the local checks;
@@ -121,8 +142,9 @@ Both are in `docs/BUILD_LOG.md` with their diffs. Fix 2 has a known side effect:
 - **Pre-existing:** the repository at tag `pre-openbuild` (commit `874375a`). It was built for STEM2Connect and previously submitted there on 7 November. It includes the app, classifier, rules, rules-only fallback, template explanation, guided demo with narration, synthetic training data, challenge set and 37 automated tests.
 - **New for OpenBuild,** on branch `openbuild-eval`:
   - the evaluation runner, its fixture and its tests (`eval/run_eval.py`, `tests/fixtures/eval_sample.csv`, `tests/test_run_eval.py`);
-  - the 50-message evaluation set (`eval/messages.csv`);
-  - the results (`eval/RESULTS.md`, `eval/results_before.json`, `eval/results_after.json`);
+  - the AI-written 50-message development set (`eval/messages.csv`);
+  - the author-supplied 50-message held-out set (`eval/holdout_messages.csv`);
+  - the results (`eval/RESULTS.md` and the four JSON reports);
   - the failure analysis (`docs/FAILURE_CASES.md`);
   - the two rule fixes in `rules.py` (`a83433a`, `6e2fde9`);
   - the build log (`docs/BUILD_LOG.md`), this document and the README's OpenBuild update section.
@@ -132,8 +154,9 @@ The model file and the 400-message training data were not changed. `model.pkl` i
 ## Limitations
 
 - The model was trained on only 400 synthetic, template-generated messages. It has not learned scam types those templates leave out, such as "digital arrest" police impersonation.
-- The OpenBuild evaluation is small (50 messages) and fictional. One AI assistant wrote all of it. It says nothing reliable about real-world accuracy.
-- The AFTER results were tuned on the same 50 messages.
+- The held-out set is small and contains 50 scams but no genuine examples. It measures scam recall but cannot measure false positives.
+- The AI-written development set is also small. Its AFTER results were tuned on those same 50 messages and are optimistic.
+- Both OpenBuild sets are fictional, with one author per set. Neither set establishes real-world accuracy.
 - Rules can miss new wording and can flag genuine messages. For example, fix 2 flags genuine notices that mention an electricity or power department, and "pin" also matches postal PIN codes.
 - Hinglish coverage is limited to romanised Hindi. No training message contains Devanagari script.
 - A Low result is not proof of safety. Users should always verify through official channels.
@@ -141,7 +164,8 @@ The model file and the 400-message training data were not changed. `model.pkl` i
 ## How the main feature was tested
 
 - **Automated tests:** 41 pass. That is the original 37, also confirmed by running the suite on an extracted copy of tag `pre-openbuild`, plus 4 tests for the evaluation runner. The suite was re-run after each rule fix.
-- **Evaluation runner:** `python eval/run_eval.py eval/messages.csv` calls the same `model.check_message()` the app uses, on all 50 messages, before and after the fixes.
+- **Evaluation runner:** `python eval/run_eval.py` calls the same `model.check_message()` the app uses. It produced the development BEFORE/AFTER reports and the frozen held-out report. The held-out results were not used for tuning.
+- **Original-rule comparison:** a temporary script loaded `pre-openbuild:rules.py` with `git show`, without editing the repo. The original rules and frozen current rules produced the same held-out results.
 - **Side-effect check:** a comparison script ran the old and new rules on the training, challenge, validation, app-example and demo messages. Neither fix changed a flag or a risk level there. Short test phrases showed where the fixes do and don't fire.
 - **App smoke test:**
   - The Streamlit app started headless on a free local port. The health endpoint answered `ok`, and `GET /` returned HTTP 200. The server was then stopped.

@@ -108,19 +108,20 @@ For the AI OpenBuild hackathon, this project is split into pre-existing work and
 - **Pre-existing:** the repository at tag [`pre-openbuild`](TODO-add-link-to-tag) (commit `874375a`). It was built for STEM2Connect and previously submitted there on 7 November. It contains the app, classifier, rules, rules-only fallback, template-based explanation, guided demo, synthetic training data and 37 tests.
 - **New, on branch `openbuild-eval`:**
   - an evaluation runner with its tests (`eval/run_eval.py`, `tests/test_run_eval.py`, `tests/fixtures/eval_sample.csv`);
-  - a 50-message evaluation set (`eval/messages.csv`);
-  - BEFORE and AFTER results (`eval/RESULTS.md`);
+  - an AI-written 50-message development set (`eval/messages.csv`) used to find failures and tune two rule fixes;
+  - an author-supplied 50-message held-out set (`eval/holdout_messages.csv`) run with frozen rules and not used for tuning;
+  - development BEFORE/AFTER and held-out results (`eval/RESULTS.md`);
   - failure analysis (`docs/FAILURE_CASES.md`);
   - two small rule fixes in `rules.py`;
   - a build log (`docs/BUILD_LOG.md`);
   - submission notes (`docs/OPENBUILD_SUBMISSION.md`).
 
-The model file and the 400-message training data were not changed. Kiro, an AI assistant, wrote the evaluation messages and did the later OpenBuild steps. See `docs/OPENBUILD_SUBMISSION.md` for the full disclosure. The evaluation results describe 50 fictional messages only. They are not real-world accuracy figures.
+The model file and the 400-message training data were not changed. Kiro, an AI assistant, wrote the development messages and did the later OpenBuild work. The repository author supplied the held-out scam scenarios; Kiro only sanitized contact details before the file's first commit. The held-out set has 50 scam messages and no genuine messages, so it measures scam recall but cannot test false positives. Neither set supports real-world accuracy claims. See `docs/OPENBUILD_SUBMISSION.md` for the full disclosure.
 
 ## Version history
 
 - **v1.0.0**: the app as submitted to STEM2Connect (same commit as tag `pre-openbuild`).
-- **v1.1.0** (planned): the OpenBuild upgrade, with evaluation tooling, results, failure analysis and rule fixes.
+- **v1.1.0** (planned): the OpenBuild upgrade, with evaluation tooling, AI-written development results, an author-supplied held-out test, failure analysis and rule fixes.
 - **v1.2.0** (planned): an updated guided demo.
 
 Details are in [CHANGELOG.md](CHANGELOG.md).
