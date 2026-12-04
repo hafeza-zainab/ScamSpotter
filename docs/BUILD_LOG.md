@@ -49,3 +49,32 @@ The run stopped at Step 0 because `eval/messages.csv` does not exist. As instruc
 1. Add `eval/messages.csv` with the header `text,label` and the labels `scam` or `genuine`. If it is not committed, it will appear as an untracked file in the clean-worktree check.
 2. Decide whether the model-file check should accept "ignored by git, hash unchanged" in place of "tracked in git".
 3. Re-run from Step 0.
+
+## 2026-12-04 — OpenBuild run resumed, Step 0 preflight (stopped again)
+
+The resume instruction said `eval/messages.csv` had been added and committed, but the file is not in this repo. The run stopped at Step 0 again. I did not create the file and did not start Steps 1 to 6.
+
+| Check | Result |
+|---|---|
+| Branch | `openbuild-eval`, HEAD `fde1386` |
+| Worktree | Clean before the run |
+| Tag `pre-openbuild` | Present at `874375a`, the same commit as `main` and `origin/main` |
+| `model.pkl` (revised check) | **Passes.** The file is present, ignored by git (`.gitignore` line 23), and its SHA-256 matches the value in the entry above. |
+| Test suite | 41 passed |
+| `eval/messages.csv` | **Missing.** Details below. |
+
+### Where I looked for eval/messages.csv
+
+- `eval/` still contains only `run_eval.py` and `__pycache__`. Under `eval/`, the git index has only `eval/run_eval.py`.
+- No local branch, tag, reflog entry or dangling object contains `eval/messages.csv`. The repo's only refs are `main`, `openbuild-eval`, `origin/main`, the tag, and a Codex checkpoint ref that points to a tree without the file.
+- `git ls-remote origin` lists only `main` at `874375a`, so the file is not on GitHub either.
+- The newest commit is `fde1386`, my preflight log entry at 10:29. I searched for git repositories under `C:\dev`, `C:\Users\admin`, `C:\New folder` and `C:\tools`. None of them recorded any other commit after 09:00 today.
+- The only CSV files written under those folders after 09:00 today were two pytest temporary files. There is no other clone of ScamSpotter under `C:\dev`, `C:\Users`, `C:\New folder`, `C:\tools` or `C:\recovery_artifacts`.
+
+`eval/messages.csv` SHA-256: none at the start and none at the end, because the file does not exist.
+
+### To resume
+
+1. Check that the file is saved to `C:\dev\Scam Message Checker\eval\messages.csv`. A file that is open in an editor but unsaved, or saved in another folder, will not count.
+2. Check that `git log --oneline -- eval/messages.csv` shows your commit on `openbuild-eval`.
+3. Re-run from Step 0.
