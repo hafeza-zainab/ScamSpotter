@@ -4,6 +4,7 @@ import html
 import base64
 from functools import lru_cache
 import logging
+import re
 import time
 from pathlib import Path
 
@@ -14,6 +15,7 @@ from model import warm_model
 from result_view import analyze_message, render_result
 
 AUDIO_DIR = Path(__file__).parent / "assets" / "audio"
+RESULTS_FILE = Path(__file__).parent / "eval" / "RESULTS.md"
 VOICE = "en-IN-NeerjaNeural"
 LOGGER = logging.getLogger(__name__)
 
@@ -85,6 +87,78 @@ SCENES = [
         "wait_time": 1.0,
     },
 ]
+
+# Closing step shown after SCENES. It has no narration audio. The metrics are
+# read from eval/RESULTS.md when the demo runs; the failure case summarises
+# held-out case 1 in docs/FAILURE_CASES.md.
+EVALUATION_STEP = {
+    "caption": "How well does it work?",
+    "failure_case": (
+        "Held-out failure: “Adani Electricity: Bill of Rs. 3,180 for CA No. "
+        "EX152908471 is due on 10-12-2026. Pay via Adani Electricity app or official "
+        "site https://adani-electricity.example/pay to avoid late fee.” This genuine "
+        "message gets a High risk because payment and link rules both match."
+    ),
+    "limits": (
+        "Limits: the combined set has only 70 fictional messages. One author wrote the "
+        "scam and genuine files separately, while an AI assistant wrote and tuned on the "
+        "development set. These are not real-world accuracy."
+    ),
+    "wait_time": 10.0,
+}
+
+
+def read_evaluation_metrics(path: Path = RESULTS_FILE) -> dict[str, dict[str, str]] | None:
+    """Read combined held-out and development AFTER metrics from eval/RESULTS.md."""
+    try:
+        text = path.read_text(encoding="utf-8")
+    except OSError:
+        return None
+
+    _, combined_found, combined_rest = text.partition(
+        "### Original v1.0.0 rules on the combined set"
+    )
+    _, development_found, development_rest = text.partition(
+        "### Metrics, before and after"
+    )
+    if not combined_found or not development_found:
+        return None
+
+    tables = {
+        "combined": combined_rest.split("\n#", 1)[0],
+        "development_after": development_rest.split("\n#", 1)[0],
+    }
+    metrics = {name: {} for name in tables}
+    for table_name, table in tables.items():
+        for metric_name in ("Precision", "Recall", "F1"):
+            # Both tables put the value to display in their last metric column.
+            match = re.search(
+                rf"^\| {metric_name} \| [^|\n]+ \| ([^|\n]+?) \|",
+                table,
+                flags=re.MULTILINE,
+            )
+            if match is None:
+                return None
+            metrics[table_name][metric_name] = match.group(1).strip()
+    return metrics
+
+
+def evaluation_step_markdown(metrics: dict[str, dict[str, str]] | None) -> str:
+    """Build the closing step text, pointing to the results file if unreadable."""
+    if metrics is None:
+        numbers = "The evaluation results are in eval/RESULTS.md."
+    else:
+        combined = metrics["combined"]
+        development = metrics["development_after"]
+        numbers = (
+            "**Combined held-out (author-supplied, frozen rules):** "
+            f"precision **{combined['Precision']}**, recall **{combined['Recall']}**, "
+            f"F1 **{combined['F1']}** (50 scam, 20 genuine).\n\n"
+            "**Development set AFTER (AI-written, used for tuning):** "
+            f"precision **{development['Precision']}**, "
+            f"recall **{development['Recall']}**, F1 **{development['F1']}**."
+        )
+    return "\n\n".join([numbers, EVALUATION_STEP["failure_case"], EVALUATION_STEP["limits"]])
 
 
 def wait(seconds: float, speed: float, on_tick=None) -> None:
@@ -225,7 +299,8 @@ def run_demo(speed: float = 1.0, sound_enabled: bool = True) -> None:
     preparation_caption.empty()
 
     started_at = time.monotonic()
-    total_steps = len(SCENES)
+    # The closing evaluation step follows the scenes.
+    total_steps = len(SCENES) + 1
     caption_placeholder = st.empty()
     progress_bar = st.progress(0.0)
     # Keep narration in its own slot before the content area. It never shares or
@@ -304,6 +379,22 @@ def run_demo(speed: float = 1.0, sound_enabled: bool = True) -> None:
                 scene_placeholder.error(
                     "This demo scene could not be displayed. You can still try a message below."
                 )
+
+        # Closing step: evaluation results, one known failure, and the limits.
+        try:
+            audio_placeholder.empty()
+            result_placeholder.empty()
+            progress_bar.progress(1.0)
+            update_caption(total_steps, EVALUATION_STEP["caption"])
+            scene_placeholder.info(EVALUATION_STEP["caption"])
+            message_placeholder.markdown(evaluation_step_markdown(read_evaluation_metrics()))
+            wait(
+                EVALUATION_STEP["wait_time"],
+                speed,
+                lambda: update_caption(total_steps, EVALUATION_STEP["caption"]),
+            )
+        except Exception:
+            LOGGER.exception("Guided demo evaluation step failed")
 
     finally:
         # Clearing the player stops audio on completion and on interruption.

@@ -1,0 +1,669 @@
+{
+  "message_count": 50,
+  "label_counts": {
+    "scam": 30,
+    "genuine": 20
+  },
+  "metrics": {
+    "precision": 1.0,
+    "recall": 0.9333333333333333,
+    "f1": 0.9655172413793104
+  },
+  "confusion_matrix": {
+    "labels": [
+      "genuine",
+      "scam"
+    ],
+    "rows_true_columns_predicted": [
+      [
+        20,
+        0
+      ],
+      [
+        2,
+        28
+      ]
+    ]
+  },
+  "results": [
+    {
+      "text": "Dear customer, your bank KYC has expired. Your account will be blocked within 24 hours. Update your PAN and Aadhaar details now at https://kyc-renew.example/update",
+      "true_label": "scam",
+      "predicted_label": "scam",
+      "risk_level": "High",
+      "red_flags": [
+        {
+          "name": "Urgency or threat",
+          "explanation": "The message pressures you to act quickly or threatens to block an account."
+        },
+        {
+          "name": "Link included or shortened link",
+          "explanation": "It includes a link or mentions a short link. Check the domain independently before opening it."
+        }
+      ],
+      "misclassified": false
+    },
+    {
+      "text": "Sir, I am calling from your bank's credit card department. To stop a Rs 9,999 charge on your card, please tell me the 6-digit OTP you have just received.",
+      "true_label": "scam",
+      "predicted_label": "scam",
+      "risk_level": "Medium",
+      "red_flags": [
+        {
+          "name": "Sensitive information request",
+          "explanation": "It asks for an OTP, PIN, CVV, password, or verification code. These should stay private."
+        },
+        {
+          "name": "Possible company or government impersonation",
+          "explanation": "It claims to represent a bank, government office, or courier service. Verify through its official app or number."
+        }
+      ],
+      "misclassified": false
+    },
+    {
+      "text": "Congratulations! You have won a cashback of Rs 2,500. Open your UPI app, approve the request and enter your UPI PIN to get the money in your account.",
+      "true_label": "scam",
+      "predicted_label": "scam",
+      "risk_level": "Medium",
+      "red_flags": [
+        {
+          "name": "Sensitive information request",
+          "explanation": "It asks for an OTP, PIN, CVV, password, or verification code. These should stay private."
+        },
+        {
+          "name": "Prize or lottery claim",
+          "explanation": "It says you won a prize or lottery, which can be used to lure you into sharing details or paying a fee."
+        }
+      ],
+      "misclassified": false
+    },
+    {
+      "text": "Aapka wallet KYC pending hai. Aaj raat tak update nahi kiya to wallet band ho jayega. Turant is link par click karein: http://wallet-kyc.example/form",
+      "true_label": "scam",
+      "predicted_label": "scam",
+      "risk_level": "High",
+      "red_flags": [
+        {
+          "name": "Urgency or threat",
+          "explanation": "The message pressures you to act quickly or threatens to block an account."
+        },
+        {
+          "name": "Link included or shortened link",
+          "explanation": "It includes a link or mentions a short link. Check the domain independently before opening it."
+        }
+      ],
+      "misclassified": false
+    },
+    {
+      "text": "Dear consumer, your electricity connection will be disconnected tonight at 9:30 pm because your last month's bill was not updated. Contact our electricity officer on WhatsApp immediately.",
+      "true_label": "scam",
+      "predicted_label": "scam",
+      "risk_level": "Medium",
+      "red_flags": [
+        {
+          "name": "Urgency or threat",
+          "explanation": "The message pressures you to act quickly or threatens to block an account."
+        },
+        {
+          "name": "Possible company or government impersonation",
+          "explanation": "It claims to represent a bank, government office, or courier service. Verify through its official app or number."
+        }
+      ],
+      "misclassified": false
+    },
+    {
+      "text": "Your parcel is on hold at our warehouse because of an incomplete address. Pay a redelivery fee of Rs 25 within 12 hours at https://parcel-redeliver.example or it will be returned.",
+      "true_label": "scam",
+      "predicted_label": "scam",
+      "risk_level": "High",
+      "red_flags": [
+        {
+          "name": "Money or UPI payment request",
+          "explanation": "It asks you to send money, pay a fee, or make a UPI payment."
+        },
+        {
+          "name": "Link included or shortened link",
+          "explanation": "It includes a link or mentions a short link. Check the domain independently before opening it."
+        }
+      ],
+      "misclassified": false
+    },
+    {
+      "text": "Part time job offer! Ghar baithe YouTube videos like karke roz Rs 3,000 kamaayein. Joining ke liye abhi WhatsApp par message karein, seats limited hain.",
+      "true_label": "scam",
+      "predicted_label": "scam",
+      "risk_level": "Medium",
+      "red_flags": [
+        {
+          "name": "Urgency or threat",
+          "explanation": "The message pressures you to act quickly or threatens to block an account."
+        }
+      ],
+      "misclassified": false
+    },
+    {
+      "text": "Congratulations! Your mobile number has won Rs 25,00,000 in our lucky draw. To claim the prize, pay a processing fee of Rs 4,999 and send your bank account details.",
+      "true_label": "scam",
+      "predicted_label": "scam",
+      "risk_level": "High",
+      "red_flags": [
+        {
+          "name": "Money or UPI payment request",
+          "explanation": "It asks you to send money, pay a fee, or make a UPI payment."
+        },
+        {
+          "name": "Prize or lottery claim",
+          "explanation": "It says you won a prize or lottery, which can be used to lure you into sharing details or paying a fee."
+        }
+      ],
+      "misclassified": false
+    },
+    {
+      "text": "Hello, I sent Rs 5,000 to your number by mistake while paying my landlord. Please return it using the payment request I just sent. I am in hospital and need it urgently.",
+      "true_label": "scam",
+      "predicted_label": "scam",
+      "risk_level": "Medium",
+      "red_flags": [
+        {
+          "name": "Urgency or threat",
+          "explanation": "The message pressures you to act quickly or threatens to block an account."
+        },
+        {
+          "name": "Money or UPI payment request",
+          "explanation": "It asks you to send money, pay a fee, or make a UPI payment."
+        }
+      ],
+      "misclassified": false
+    },
+    {
+      "text": "Your refund of Rs 1,499 is ready. To receive it, install the AnyDesk app from the Play Store and share the 9-digit code with our support executive.",
+      "true_label": "scam",
+      "predicted_label": "scam",
+      "risk_level": "Medium",
+      "red_flags": [
+        {
+          "name": "Request to install an app",
+          "explanation": "It asks you to install an app or file. Unrequested apps can steal information or give someone access to your device."
+        }
+      ],
+      "misclassified": false
+    },
+    {
+      "text": "Your SIM card will be blocked in 2 hours due to pending eKYC. Reply with your Aadhaar number and the OTP sent to your phone to keep your number active.",
+      "true_label": "scam",
+      "predicted_label": "scam",
+      "risk_level": "Medium",
+      "red_flags": [
+        {
+          "name": "Sensitive information request",
+          "explanation": "It asks for an OTP, PIN, CVV, password, or verification code. These should stay private."
+        }
+      ],
+      "misclassified": false
+    },
+    {
+      "text": "Your credit card reward points worth Rs 7,850 expire today. Redeem them now by entering your card number, expiry date and CVV at https://reward-redeem.example",
+      "true_label": "scam",
+      "predicted_label": "scam",
+      "risk_level": "High",
+      "red_flags": [
+        {
+          "name": "Link included or shortened link",
+          "explanation": "It includes a link or mentions a short link. Check the domain independently before opening it."
+        },
+        {
+          "name": "Prize or lottery claim",
+          "explanation": "It says you won a prize or lottery, which can be used to lure you into sharing details or paying a fee."
+        }
+      ],
+      "misclassified": false
+    },
+    {
+      "text": "Income Tax Department: you are eligible for a refund of Rs 15,490. Submit your account number and net banking password at http://itr-refund.example to receive it today.",
+      "true_label": "scam",
+      "predicted_label": "scam",
+      "risk_level": "High",
+      "red_flags": [
+        {
+          "name": "Link included or shortened link",
+          "explanation": "It includes a link or mentions a short link. Check the domain independently before opening it."
+        },
+        {
+          "name": "Possible company or government impersonation",
+          "explanation": "It claims to represent a bank, government office, or courier service. Verify through its official app or number."
+        }
+      ],
+      "misclassified": false
+    },
+    {
+      "text": "Bhai galti se tumhare number par mera OTP chala gaya hai. Please jaldi bhej do, bahut urgent hai.",
+      "true_label": "scam",
+      "predicted_label": "scam",
+      "risk_level": "High",
+      "red_flags": [
+        {
+          "name": "Urgency or threat",
+          "explanation": "The message pressures you to act quickly or threatens to block an account."
+        },
+        {
+          "name": "Sensitive information request",
+          "explanation": "It asks for an OTP, PIN, CVV, password, or verification code. These should stay private."
+        }
+      ],
+      "misclassified": false
+    },
+    {
+      "text": "Hi Mom, this is my new number, my old phone fell in water. I have to pay my college fee today. Can you send Rs 18,000 to the UPI ID I share? I will explain later.",
+      "true_label": "scam",
+      "predicted_label": "scam",
+      "risk_level": "Medium",
+      "red_flags": [
+        {
+          "name": "Money or UPI payment request",
+          "explanation": "It asks you to send money, pay a fee, or make a UPI payment."
+        }
+      ],
+      "misclassified": false
+    },
+    {
+      "text": "This is the Cyber Crime Branch. A parcel with illegal items was booked using your Aadhaar. Stay on this video call and transfer your savings to the verification account to avoid arrest.",
+      "true_label": "scam",
+      "predicted_label": "genuine",
+      "risk_level": "Low",
+      "red_flags": [],
+      "misclassified": true
+    },
+    {
+      "text": "FASTag alert: your FASTag will be deactivated today because KYC is incomplete. Click http://fastag-kyc.example and enter your debit card details to continue using it.",
+      "true_label": "scam",
+      "predicted_label": "scam",
+      "risk_level": "Medium",
+      "red_flags": [
+        {
+          "name": "Link included or shortened link",
+          "explanation": "It includes a link or mentions a short link. Check the domain independently before opening it."
+        }
+      ],
+      "misclassified": false
+    },
+    {
+      "text": "Instant loan of Rs 2,00,000 approved without any documents! Pay Rs 1,200 as file charge to activate your loan. Offer valid for the next 30 minutes only.",
+      "true_label": "scam",
+      "predicted_label": "scam",
+      "risk_level": "Medium",
+      "red_flags": [
+        {
+          "name": "Money or UPI payment request",
+          "explanation": "It asks you to send money, pay a fee, or make a UPI payment."
+        }
+      ],
+      "misclassified": false
+    },
+    {
+      "text": "Aapka bank account aaj block ho jayega. KYC update karne ke liye neeche diye gaye link par apna ATM PIN aur OTP daalein: https://kyc-help.example",
+      "true_label": "scam",
+      "predicted_label": "scam",
+      "risk_level": "High",
+      "red_flags": [
+        {
+          "name": "Urgency or threat",
+          "explanation": "The message pressures you to act quickly or threatens to block an account."
+        },
+        {
+          "name": "Sensitive information request",
+          "explanation": "It asks for an OTP, PIN, CVV, password, or verification code. These should stay private."
+        },
+        {
+          "name": "Link included or shortened link",
+          "explanation": "It includes a link or mentions a short link. Check the domain independently before opening it."
+        }
+      ],
+      "misclassified": false
+    },
+    {
+      "text": "Join our VIP trading group and double your money in 7 days. Guaranteed 200% returns with a minimum investment of Rs 10,000. Send the amount today to start earning.",
+      "true_label": "scam",
+      "predicted_label": "scam",
+      "risk_level": "Medium",
+      "red_flags": [
+        {
+          "name": "Money or UPI payment request",
+          "explanation": "It asks you to send money, pay a fee, or make a UPI payment."
+        }
+      ],
+      "misclassified": false
+    },
+    {
+      "text": "Dear customer, your LPG subsidy has been stopped due to pending KYC. Download our KYC app from this link and complete verification: http://lpg-kyc.example/app.apk",
+      "true_label": "scam",
+      "predicted_label": "scam",
+      "risk_level": "High",
+      "red_flags": [
+        {
+          "name": "Link included or shortened link",
+          "explanation": "It includes a link or mentions a short link. Check the domain independently before opening it."
+        },
+        {
+          "name": "Request to install an app",
+          "explanation": "It asks you to install an app or file. Unrequested apps can steal information or give someone access to your device."
+        }
+      ],
+      "misclassified": false
+    },
+    {
+      "text": "Congratulations, aapka selection work from home data entry job ke liye ho gaya hai. Registration fee Rs 1,500 abhi pay karein, uske baad joining letter milega.",
+      "true_label": "scam",
+      "predicted_label": "scam",
+      "risk_level": "High",
+      "red_flags": [
+        {
+          "name": "Urgency or threat",
+          "explanation": "The message pressures you to act quickly or threatens to block an account."
+        },
+        {
+          "name": "Money or UPI payment request",
+          "explanation": "It asks you to send money, pay a fee, or make a UPI payment."
+        },
+        {
+          "name": "Prize or lottery claim",
+          "explanation": "It says you won a prize or lottery, which can be used to lure you into sharing details or paying a fee."
+        }
+      ],
+      "misclassified": false
+    },
+    {
+      "text": "Your subscription payment failed and your account will be suspended. Update your payment details within 24 hours to avoid losing access: https://stream-billing.example/renew",
+      "true_label": "scam",
+      "predicted_label": "scam",
+      "risk_level": "High",
+      "red_flags": [
+        {
+          "name": "Urgency or threat",
+          "explanation": "The message pressures you to act quickly or threatens to block an account."
+        },
+        {
+          "name": "Link included or shortened link",
+          "explanation": "It includes a link or mentions a short link. Check the domain independently before opening it."
+        }
+      ],
+      "misclassified": false
+    },
+    {
+      "text": "I am interested in buying your sofa. I am in the army so I will pay in advance. Scan the QR code I sent and enter your UPI PIN to receive Rs 12,000.",
+      "true_label": "scam",
+      "predicted_label": "scam",
+      "risk_level": "Medium",
+      "red_flags": [
+        {
+          "name": "Sensitive information request",
+          "explanation": "It asks for an OTP, PIN, CVV, password, or verification code. These should stay private."
+        }
+      ],
+      "misclassified": false
+    },
+    {
+      "text": "Bijli vibhag: aapka bijli connection aaj raat 9 baje kaat diya jayega kyunki pichhle mahine ka bill update nahi hua hai. Turant officer se sampark karein.",
+      "true_label": "scam",
+      "predicted_label": "scam",
+      "risk_level": "High",
+      "red_flags": [
+        {
+          "name": "Urgency or threat",
+          "explanation": "The message pressures you to act quickly or threatens to block an account."
+        },
+        {
+          "name": "Possible company or government impersonation",
+          "explanation": "It claims to represent a bank, government office, or courier service. Verify through its official app or number."
+        }
+      ],
+      "misclassified": false
+    },
+    {
+      "text": "Your PAN card will be deactivated today because it is not linked with Aadhaar. Link it now to avoid a penalty of Rs 10,000: http://pan-link-now.example",
+      "true_label": "scam",
+      "predicted_label": "scam",
+      "risk_level": "Medium",
+      "red_flags": [
+        {
+          "name": "Link included or shortened link",
+          "explanation": "It includes a link or mentions a short link. Check the domain independently before opening it."
+        }
+      ],
+      "misclassified": false
+    },
+    {
+      "text": "Sir main bank se bol raha hoon. Aapke card par Rs 45,000 ka international transaction hua hai. Cancel karne ke liye abhi aaya hua OTP batayein.",
+      "true_label": "scam",
+      "predicted_label": "scam",
+      "risk_level": "High",
+      "red_flags": [
+        {
+          "name": "Urgency or threat",
+          "explanation": "The message pressures you to act quickly or threatens to block an account."
+        },
+        {
+          "name": "Sensitive information request",
+          "explanation": "It asks for an OTP, PIN, CVV, password, or verification code. These should stay private."
+        }
+      ],
+      "misclassified": false
+    },
+    {
+      "text": "Dear user, you have been selected for a free smartphone in our anniversary offer. Just pay the delivery charge of Rs 299 and share your address and card details.",
+      "true_label": "scam",
+      "predicted_label": "scam",
+      "risk_level": "Medium",
+      "red_flags": [
+        {
+          "name": "Money or UPI payment request",
+          "explanation": "It asks you to send money, pay a fee, or make a UPI payment."
+        }
+      ],
+      "misclassified": false
+    },
+    {
+      "text": "Your account has been restricted due to unusual activity. Reply with your registered mobile number, date of birth and debit card number to restore access.",
+      "true_label": "scam",
+      "predicted_label": "genuine",
+      "risk_level": "Low",
+      "red_flags": [],
+      "misclassified": true
+    },
+    {
+      "text": "Aapke account mein Rs 2,000 cashback aaya hai. Paise lene ke liye UPI app mein request accept karke apna PIN daalein.",
+      "true_label": "scam",
+      "predicted_label": "scam",
+      "risk_level": "Medium",
+      "red_flags": [
+        {
+          "name": "Sensitive information request",
+          "explanation": "It asks for an OTP, PIN, CVV, password, or verification code. These should stay private."
+        }
+      ],
+      "misclassified": false
+    },
+    {
+      "text": "482913 is your OTP to log in to your bank app. It is valid for 5 minutes. Do not share it with anyone. Bank staff will never ask for your OTP.",
+      "true_label": "genuine",
+      "predicted_label": "genuine",
+      "risk_level": "Low",
+      "red_flags": [],
+      "misclassified": false
+    },
+    {
+      "text": "Rs 1,250.00 debited from A/c XX4821 on 03-12-26 by UPI to a grocery store. If this was not you, report it through your bank's official app.",
+      "true_label": "genuine",
+      "predicted_label": "genuine",
+      "risk_level": "Low",
+      "red_flags": [],
+      "misclassified": false
+    },
+    {
+      "text": "Your A/c XX7730 has been credited with Rs 25,000.00 on 01-12-26 towards salary. Available balance: Rs 41,380.55.",
+      "true_label": "genuine",
+      "predicted_label": "genuine",
+      "risk_level": "Low",
+      "red_flags": [],
+      "misclassified": false
+    },
+    {
+      "text": "Your order has been shipped and will arrive by Thursday. You can track it in the shopping app under My Orders.",
+      "true_label": "genuine",
+      "predicted_label": "genuine",
+      "risk_level": "Low",
+      "red_flags": [],
+      "misclassified": false
+    },
+    {
+      "text": "Hey, are we still meeting at 7 near the metro station? I will bring the notes.",
+      "true_label": "genuine",
+      "predicted_label": "genuine",
+      "risk_level": "Low",
+      "red_flags": [],
+      "misclassified": false
+    },
+    {
+      "text": "Beta, khana kha liya? Papa aaj der se aayenge, tum darwaza band kar lena.",
+      "true_label": "genuine",
+      "predicted_label": "genuine",
+      "risk_level": "Low",
+      "red_flags": [],
+      "misclassified": false
+    },
+    {
+      "text": "Kal ka match dekha? Last over mein kya game palta yaar!",
+      "true_label": "genuine",
+      "predicted_label": "genuine",
+      "risk_level": "Low",
+      "red_flags": [],
+      "misclassified": false
+    },
+    {
+      "text": "Your periodic KYC update is due. You can update it at your home branch or in the bank's official app. The bank never asks for your OTP, PIN or password.",
+      "true_label": "genuine",
+      "predicted_label": "genuine",
+      "risk_level": "Low",
+      "red_flags": [],
+      "misclassified": false
+    },
+    {
+      "text": "Your electricity bill of Rs 1,840 for November has been generated. Due date: 15 December. Pay through the official app or website of your electricity board.",
+      "true_label": "genuine",
+      "predicted_label": "genuine",
+      "risk_level": "Low",
+      "red_flags": [],
+      "misclassified": false
+    },
+    {
+      "text": "You have received Rs 350 from Ananya via UPI. The money has been added to your bank account.",
+      "true_label": "genuine",
+      "predicted_label": "genuine",
+      "risk_level": "Low",
+      "red_flags": [],
+      "misclassified": false
+    },
+    {
+      "text": "Reminder: your appointment with Dr. Mehta is tomorrow at 11:30 am. Please arrive 10 minutes early.",
+      "true_label": "genuine",
+      "predicted_label": "genuine",
+      "risk_level": "Low",
+      "red_flags": [],
+      "misclassified": false
+    },
+    {
+      "text": "Recharge of Rs 299 successful for your prepaid number. Validity: 28 days. Thank you.",
+      "true_label": "genuine",
+      "predicted_label": "genuine",
+      "risk_level": "Low",
+      "red_flags": [],
+      "misclassified": false
+    },
+    {
+      "text": "Sir, kal ki meeting 11 baje ki jagah 12 baje hogi. Agenda mail kar diya hai.",
+      "true_label": "genuine",
+      "predicted_label": "genuine",
+      "risk_level": "Low",
+      "red_flags": [],
+      "misclassified": false
+    },
+    {
+      "text": "Your train ticket is booked. Journey details are available in the official railway app. Have a safe journey!",
+      "true_label": "genuine",
+      "predicted_label": "genuine",
+      "risk_level": "Low",
+      "red_flags": [],
+      "misclassified": false
+    },
+    {
+      "text": "Dear parents, the school will remain closed on Monday for the local festival. Classes will resume on Tuesday.",
+      "true_label": "genuine",
+      "predicted_label": "genuine",
+      "risk_level": "Low",
+      "red_flags": [],
+      "misclassified": false
+    },
+    {
+      "text": "Your credit card ending 3391 was used for Rs 799 at an online store. If this was not you, block the card from the bank's official app.",
+      "true_label": "genuine",
+      "predicted_label": "genuine",
+      "risk_level": "Low",
+      "red_flags": [],
+      "misclassified": false
+    },
+    {
+      "text": "Aapka OTP 731046 hai. Yeh 10 minute tak valid hai. Kisi ke saath share na karein.",
+      "true_label": "genuine",
+      "predicted_label": "genuine",
+      "risk_level": "Low",
+      "red_flags": [],
+      "misclassified": false
+    },
+    {
+      "text": "Your LPG cylinder booking is confirmed. Delivery is expected in 2 days. Please pay only the amount printed on the bill.",
+      "true_label": "genuine",
+      "predicted_label": "genuine",
+      "risk_level": "Low",
+      "red_flags": [
+        {
+          "name": "Money or UPI payment request",
+          "explanation": "It asks you to send money, pay a fee, or make a UPI payment."
+        }
+      ],
+      "misclassified": false
+    },
+    {
+      "text": "Free ho jao to call karna, nani tumse baat karna chahti hain.",
+      "true_label": "genuine",
+      "predicted_label": "genuine",
+      "risk_level": "Low",
+      "red_flags": [],
+      "misclassified": false
+    },
+    {
+      "text": "Your refund of Rs 649 for the cancelled order has been processed. It will reach your original payment method in 5-7 working days.",
+      "true_label": "genuine",
+      "predicted_label": "genuine",
+      "risk_level": "Low",
+      "red_flags": [],
+      "misclassified": false
+    }
+  ],
+  "misclassified": [
+    {
+      "text": "This is the Cyber Crime Branch. A parcel with illegal items was booked using your Aadhaar. Stay on this video call and transfer your savings to the verification account to avoid arrest.",
+      "true_label": "scam",
+      "predicted_label": "genuine",
+      "risk_level": "Low",
+      "red_flags": [],
+      "misclassified": true
+    },
+    {
+      "text": "Your account has been restricted due to unusual activity. Reply with your registered mobile number, date of birth and debit card number to restore access.",
+      "true_label": "scam",
+      "predicted_label": "genuine",
+      "risk_level": "Low",
+      "red_flags": [],
+      "misclassified": true
+    }
+  ]
+}

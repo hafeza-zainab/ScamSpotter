@@ -101,6 +101,32 @@ In the latest local run:
 
 These are small educational checks, not evidence of real-world accuracy. The generated examples share templates, so the random held-out split can be overly optimistic. The challenge set is also too small to represent the variety of real messages. Treat both scores as snapshots of these specific examples, not a guarantee of performance.
 
+## OpenBuild update
+
+For the AI OpenBuild hackathon, this project is split into pre-existing work and new work.
+
+- **Pre-existing:** the repository at tag [`pre-openbuild`](https://github.com/hafeza-zainab/ScamSpotter/tree/pre-openbuild) (commit `874375a`). It was built for STEM2Connect and previously submitted there on 7 November. It contains the app, classifier, rules, rules-only fallback, template-based explanation, guided demo, synthetic training data and 37 tests.
+- **New, on branch `openbuild-eval`:**
+  - an evaluation runner with its tests (`eval/run_eval.py`, `tests/test_run_eval.py`, `tests/fixtures/eval_sample.csv`);
+  - an AI-written 50-message development set (`eval/messages.csv`) used to find failures and tune two rule fixes;
+  - author-supplied held-out files with 50 scam and 20 genuine messages (`eval/holdout_messages.csv`, `eval/holdout_genuine.csv`), plus their generated combined file;
+  - development BEFORE/AFTER, genuine-only and combined held-out results (`eval/RESULTS.md`);
+  - failure analysis (`docs/FAILURE_CASES.md`);
+  - two small rule fixes in `rules.py`;
+  - a build log (`docs/BUILD_LOG.md`);
+  - submission notes (`docs/OPENBUILD_SUBMISSION.md`).
+
+The combined held-out run produced precision 0.826 (38 of 46), recall 0.760 (38 of 50) and F1 0.792, with 12 false negatives and 8 false positives. Original v1.0.0 and frozen current rules produced identical held-out results: the development-set improvement did not transfer. The scam and genuine files were written separately by one author, the development set was AI-written and used for tuning, and all sets are small and fictional. These numbers are not real-world accuracy.
+
+The model file and the 400-message training data were not changed. Kiro wrote the development messages and did the later OpenBuild work. The repository author supplied both held-out files; Kiro only sanitized contact details before each file's first commit. See `docs/OPENBUILD_SUBMISSION.md` for the full disclosure.
+
+## Version history
+
+- **v1.0.0**: the app as submitted to STEM2Connect (same commit as tag `pre-openbuild`).
+- **v1.1.0** (planned): one OpenBuild release containing the evaluation tooling and sets, held-out and development results, failure analysis, rule fixes, documentation and updated guided-demo closing step.
+
+Details are in [CHANGELOG.md](CHANGELOG.md).
+
 ## Limitations
 
 - The model learns from a small, synthetic dataset and may not recognize new scam tactics, local language variations, or misspellings.
