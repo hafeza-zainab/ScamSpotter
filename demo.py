@@ -100,43 +100,64 @@ EVALUATION_STEP = {
         "neither the training data nor the rules cover this scam type yet."
     ),
     "limits": (
-        "Limits: these numbers come from only 50 fictional messages written by one author "
-        "(an AI assistant), and the rule fixes were tuned on the same messages. They are "
-        "not real-world accuracy."
+        "Limits: both sets have only 50 fictional messages and one author per set. "
+        "The held-out set has no genuine messages, so it cannot test false positives. "
+        "The development AFTER numbers were tuned on that same set and are optimistic. "
+        "These are not real-world accuracy."
     ),
     "wait_time": 10.0,
 }
 
 
-def read_after_metrics(path: Path = RESULTS_FILE) -> dict[str, str] | None:
-    """Return AFTER precision, recall and F1 exactly as written in eval/RESULTS.md."""
+def read_evaluation_metrics(path: Path = RESULTS_FILE) -> dict[str, dict[str, str]] | None:
+    """Read held-out and development AFTER metrics exactly from eval/RESULTS.md."""
     try:
         text = path.read_text(encoding="utf-8")
     except OSError:
         return None
-    _, found, rest = text.partition("### Metrics, before and after")
-    if not found:
+
+    _, heldout_found, heldout_rest = text.partition(
+        "### Original v1.0.0 rules on the held-out set"
+    )
+    _, development_found, development_rest = text.partition(
+        "### Metrics, before and after"
+    )
+    if not heldout_found or not development_found:
         return None
-    table = rest.split("\n#", 1)[0]
-    metrics = {}
-    for name in ("Precision", "Recall", "F1"):
-        # Rows look like: | Recall | 0.867 (26 of 30) | 0.933 (28 of 30) |
-        match = re.search(rf"^\| {name} \| [^|\n]+ \| ([^|\n]+?) \|", table, flags=re.MULTILINE)
-        if match is None:
-            return None
-        metrics[name] = match.group(1).strip()
+
+    tables = {
+        "heldout": heldout_rest.split("\n#", 1)[0],
+        "development_after": development_rest.split("\n#", 1)[0],
+    }
+    metrics = {name: {} for name in tables}
+    for table_name, table in tables.items():
+        for metric_name in ("Precision", "Recall", "F1"):
+            # Both tables put the value to display in their last metric column.
+            match = re.search(
+                rf"^\| {metric_name} \| [^|\n]+ \| ([^|\n]+?) \|",
+                table,
+                flags=re.MULTILINE,
+            )
+            if match is None:
+                return None
+            metrics[table_name][metric_name] = match.group(1).strip()
     return metrics
 
 
-def evaluation_step_markdown(metrics: dict[str, str] | None) -> str:
-    """Build the closing step text, pointing to the results file if it is unreadable."""
+def evaluation_step_markdown(metrics: dict[str, dict[str, str]] | None) -> str:
+    """Build the closing step text, pointing to the results file if unreadable."""
     if metrics is None:
         numbers = "The evaluation results are in eval/RESULTS.md."
     else:
+        heldout = metrics["heldout"]
+        development = metrics["development_after"]
         numbers = (
-            "On the 50-message evaluation set, after two rule fixes: "
-            f"precision **{metrics['Precision']}**, recall **{metrics['Recall']}**, "
-            f"F1 **{metrics['F1']}** (scam is the positive class)."
+            "**Held-out test (author-supplied, frozen rules):** "
+            f"precision **{heldout['Precision']}**, recall **{heldout['Recall']}**, "
+            f"F1 **{heldout['F1']}**. This set has 50 scam messages and no genuine messages.\n\n"
+            "**Development set AFTER (AI-written, used for tuning):** "
+            f"precision **{development['Precision']}**, "
+            f"recall **{development['Recall']}**, F1 **{development['F1']}**."
         )
     return "\n\n".join([numbers, EVALUATION_STEP["failure_case"], EVALUATION_STEP["limits"]])
 
@@ -367,7 +388,7 @@ def run_demo(speed: float = 1.0, sound_enabled: bool = True) -> None:
             progress_bar.progress(1.0)
             update_caption(total_steps, EVALUATION_STEP["caption"])
             scene_placeholder.info(EVALUATION_STEP["caption"])
-            message_placeholder.markdown(evaluation_step_markdown(read_after_metrics()))
+            message_placeholder.markdown(evaluation_step_markdown(read_evaluation_metrics()))
             wait(
                 EVALUATION_STEP["wait_time"],
                 speed,

@@ -313,3 +313,12 @@ A separate no-edit comparison loaded `pre-openbuild:rules.py` with `git show` an
 - `docs/FAILURE_CASES.md` keeps the original 3 analysed development failures and adds a brief list of all 12 held-out misses. No new fix is proposed.
 - The held-out set's 50/0 label imbalance is stated wherever its results appear: it measures scam recall but cannot test false positives, and its precision is not evidence from genuine messages.
 - All metrics added to docs are present in `eval/RESULTS.md`. No real-world accuracy claim was added.
+
+### Step 3: demo closing step
+
+- `demo.py` still has exactly 10 existing scenes. A diff check found no change to any scene caption, narration, message or expected label.
+- `read_evaluation_metrics()` now parses the held-out frozen-current column and development AFTER column from `eval/RESULTS.md` after the section retitling.
+- The closing step displays held-out precision 1.000 (38 of 38), recall 0.760 (38 of 50) and F1 0.864 first. It then displays development AFTER precision 1.000 (28 of 28), recall 0.933 (28 of 30) and F1 0.966.
+- It keeps development failure case 3 and states that each set has 50 fictional messages and one author, the held-out set has no genuine messages, development AFTER was tuned on the same set, and the figures are not real-world accuracy.
+- If `eval/RESULTS.md` is missing or the expected tables cannot be parsed, the step points to that file instead of raising an error.
+- A parser check matched every displayed value exactly to `eval/RESULTS.md`; 41 tests passed.
