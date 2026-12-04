@@ -118,7 +118,7 @@ Both are documented in `docs/BUILD_LOG.md`. The AFTER development numbers are op
 - **Other checks bundled with the app:** a 10-message challenge set (`data/challenge_messages.csv`) and a manual validation list (`docs/validation_messages.txt`), both fictional.
 - **OpenBuild development set:** `eval/messages.csv`, 50 fictional messages written by Kiro (30 scam, 20 genuine), used to select the two rule fixes.
 - **OpenBuild held-out files:** `eval/holdout_messages.csv` has 50 author-supplied scams; `eval/holdout_genuine.csv` has 20 author-written genuine messages; `eval/holdout_combined.csv` is their exact concatenation. Kiro only sanitized contact details before each source file's first commit. None was used for tuning.
-- **Credits:** Streamlit, scikit-learn, joblib and edge-tts (en-IN-NeerjaNeural voice). The 1930 helpline and cybercrime.gov.in are India's official cyber-fraud reporting channels.
+- **Credits:** Streamlit, scikit-learn, joblib and edge-tts (`en-GB-SoniaNeural` voice). The 1930 helpline and cybercrime.gov.in are India's official cyber-fraud reporting channels.
 
 ## AI-assistance disclosure
 

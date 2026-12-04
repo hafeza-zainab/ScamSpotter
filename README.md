@@ -68,7 +68,7 @@ pip install -r requirements-dev.txt
 python tools/generate_audio.py
 ~~~
 
-The script reads each scene's editable narration text from demo.py and writes scene_01.mp3 through scene_10.mp3 in assets/audio/. It uses edge-tts with the en-IN-NeerjaNeural Indian English voice. These short generic narrations do not read the sample scam messages or user-pasted messages aloud. If audio files are absent, the demo continues silently.
+The script reads each scene's editable narration text from demo.py and writes scene_01.mp3 through scene_10.mp3 in assets/audio/. It uses edge-tts with the `en-GB-SoniaNeural` British English voice. These short generic narrations do not read the sample scam messages or user-pasted messages aloud. If audio files are absent, the demo continues silently.
 
 Run the tests:
 
@@ -138,7 +138,7 @@ Details are in [CHANGELOG.md](CHANGELOG.md).
 
 ## AI tools used
 
-OpenAI Codex assisted with project scaffolding, synthetic dataset generation, red-flag rules, the local classifier, Streamlit UI and demo, documentation, and pytest coverage. The demo narration voice was generated locally from the editable scene narration using `edge-tts` (en-IN-NeerjaNeural); it does not read scam messages aloud. I reviewed and changed the generated code, tested the rules and demo flows, and checked results against fictional sample messages. I also reviewed the README's performance claims against a fresh local model run and the recorded small test sets. The deployed app runs on Render's free tier.
+OpenAI Codex assisted with project scaffolding, synthetic dataset generation, red-flag rules, the local classifier, Streamlit UI and demo, documentation, and pytest coverage. The demo narration voice was generated locally from the editable scene narration using `edge-tts` (`en-GB-SoniaNeural`); it does not read scam messages aloud. I reviewed and changed the generated code, tested the rules and demo flows, and checked results against fictional sample messages. I also reviewed the README's performance claims against a fresh local model run and the recorded small test sets. The deployed app runs on Render's free tier.
 
 ## What I learned
 
@@ -158,6 +158,6 @@ Building this taught me that a text model only sees patterns in examples, not th
 - Streamlit — app interface.
 - scikit-learn — text features, classifier, and evaluation metrics.
 - joblib — model persistence.
-- edge-tts — generated Indian English demo narration (development tool only).
+- edge-tts — generated British English demo narration (development tool only).
 - The demo's small MP3 frame reader — reads narration duration without an extra runtime dependency.
 - pandas — Python data-analysis library acknowledged here; the current project reads CSV files with Python's built-in csv module and does not require pandas.

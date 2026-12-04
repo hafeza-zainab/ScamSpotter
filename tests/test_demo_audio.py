@@ -16,6 +16,7 @@ MESSAGE_SCENES = [
 
 
 def test_every_scene_has_narration_and_a_matching_filename():
+    assert demo.VOICE == "en-GB-SoniaNeural"
     assert len(demo.SCENES) == 10
     for scene_number, scene in enumerate(demo.SCENES, start=1):
         assert scene["narration"].strip()

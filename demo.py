@@ -16,7 +16,7 @@ from result_view import analyze_message, render_result
 
 AUDIO_DIR = Path(__file__).parent / "assets" / "audio"
 RESULTS_FILE = Path(__file__).parent / "eval" / "RESULTS.md"
-VOICE = "en-IN-NeerjaNeural"
+VOICE = "en-GB-SoniaNeural"
 LOGGER = logging.getLogger(__name__)
 
 # Keep these scenes as editable data so the demo story can be changed easily.

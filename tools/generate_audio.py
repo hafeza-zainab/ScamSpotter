@@ -1,4 +1,4 @@
-"""Generate one Indian English narration MP3 for each editable demo scene."""
+"""Generate one British English narration MP3 for each editable demo scene."""
 
 import asyncio
 import sys
