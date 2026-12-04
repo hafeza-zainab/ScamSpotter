@@ -215,8 +215,8 @@ Precision 1.000, recall 0.933, F1 0.966. Confusion matrix: genuine 20 and 0, sca
 
 ### Step 6: docs
 
-- `docs/OPENBUILD_SUBMISSION.md` covers the Devpost text: idea, features, method, three examples copied from real `result_view.analyze_message()` output, the evaluation with numbers copied from `eval/RESULTS.md`, stack, datasets and credits, the AI disclosure, the pre-existing and new split, limitations, testing, and the team placeholder `[YOUR NAME]`.
-- `README.md` has a new "OpenBuild update" section with the same split and the placeholder `TODO-add-link-to-tag` for the tag link. No other README text changed.
+- `docs/OPENBUILD_SUBMISSION.md` covers the Devpost text: idea, features, method, three examples copied from real `result_view.analyze_message()` output, the evaluation with numbers copied from `eval/RESULTS.md`, stack, datasets and credits, the AI disclosure, the pre-existing and new split, limitations, testing, and team name Zainab Malik.
+- `README.md` has a new "OpenBuild update" section with the same split and the `pre-openbuild` link `https://github.com/hafeza-zainab/ScamSpotter/tree/pre-openbuild`. No other README text changed.
 
 ## 2026-12-04 — Versioning, Parts A to C
 
@@ -418,3 +418,10 @@ Each case records expected vs predicted, red flags, likely cause and whether a g
 - Generated `eval/holdout_combined.csv`: `01DB1E13E7DAABACBC7AAB735171BBB9ABD9633CD08E1924E2E09B5AAD7C5EA9`.
 
 No push, merge, main change, v1.1.0/v1.2.0 tag or post-held-out fix was made.
+
+## 2026-12-04 — Final submission identity and link
+
+- Replaced the submission name placeholders with **Zainab Malik**.
+- Replaced the review prompt with Zainab Malik's completed review statement.
+- Linked README's `pre-openbuild` reference to `https://github.com/hafeza-zainab/ScamSpotter/tree/pre-openbuild`.
+- Verified `eval/holdout_messages.csv` still has SHA-256 `B938361686D07F44CDA963D987B3D26477214515E70C765808E407E894EA13C4` and git blob `2739a18eaeb6212e4ace14a9a097c965ecf58a69`, exactly matching its creation commit `cdc36ab`. Its author-supplied scam wording has not changed.

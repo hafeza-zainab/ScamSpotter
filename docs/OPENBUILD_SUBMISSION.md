@@ -132,7 +132,7 @@ Both are documented in `docs/BUILD_LOG.md`. The AFTER development numbers are op
   - ran the local checks;
   - wrote these docs.
 - "Explain in simple words" is template-based and does not use AI.
-- I reviewed the AI-generated work. *[YOUR NAME]: confirm or edit this sentence after your review.*
+- I, Zainab Malik, reviewed the AI-generated work, the documented evaluation results and the final submission materials.
 
 ## Pre-existing work and new work
 
@@ -176,4 +176,4 @@ The model file and the 400-message training data were not changed. `model.pkl` i
 
 ## Team
 
-Solo project: [YOUR NAME].
+Solo project: Zainab Malik.

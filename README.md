@@ -105,7 +105,7 @@ These are small educational checks, not evidence of real-world accuracy. The gen
 
 For the AI OpenBuild hackathon, this project is split into pre-existing work and new work.
 
-- **Pre-existing:** the repository at tag [`pre-openbuild`](TODO-add-link-to-tag) (commit `874375a`). It was built for STEM2Connect and previously submitted there on 7 November. It contains the app, classifier, rules, rules-only fallback, template-based explanation, guided demo, synthetic training data and 37 tests.
+- **Pre-existing:** the repository at tag [`pre-openbuild`](https://github.com/hafeza-zainab/ScamSpotter/tree/pre-openbuild) (commit `874375a`). It was built for STEM2Connect and previously submitted there on 7 November. It contains the app, classifier, rules, rules-only fallback, template-based explanation, guided demo, synthetic training data and 37 tests.
 - **New, on branch `openbuild-eval`:**
   - an evaluation runner with its tests (`eval/run_eval.py`, `tests/test_run_eval.py`, `tests/fixtures/eval_sample.csv`);
   - an AI-written 50-message development set (`eval/messages.csv`) used to find failures and tune two rule fixes;
