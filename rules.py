@@ -28,7 +28,7 @@ RED_FLAG_RULES = [
     (
         "Possible company or government impersonation",
         "It claims to represent a bank, government office, or courier service. Verify through its official app or number.",
-        r"\b(we\s+are\s+from|calling\s+from|official\s+(?:bank|government|courier)|bank\s+(?:security\s+team|support\s+team|officer|agent)|government\s+(?:officer|department|agent)|courier\s+(?:agent|department|support)|aadhaar\s+(?:office|department)|income\s+tax\s+department|rbi\s+officer|sarkari\s+adhikari|bank\s+ki\s+taraf\s+se)\b",
+        r"\b(we\s+are\s+from|calling\s+from|official\s+(?:bank|government|courier)|bank\s+(?:security\s+team|support\s+team|officer|agent)|government\s+(?:officer|department|agent)|courier\s+(?:agent|department|support)|aadhaar\s+(?:office|department)|income\s+tax\s+department|rbi\s+officer|sarkari\s+adhikari|bank\s+ki\s+taraf\s+se|electricity\s+(?:officer|department)|power\s+department|bijli\s+(?:vibhag|vibhaag|department|officer|adhikari))\b",
     ),
     (
         "Prize or lottery claim",
