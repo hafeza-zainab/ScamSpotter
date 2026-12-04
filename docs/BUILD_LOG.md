@@ -388,3 +388,12 @@ Each case records expected vs predicted, red flags, likely cause and whether a g
 - They state that original v1.0.0 and frozen current rules produced identical held-out outputs. The development improvement did not transfer.
 - Limits are explicit: the scam and genuine held-out files were written separately by one human author, the development set was AI-written and used for tuning, all sets are small and fictional, and the figures are not real-world accuracy.
 - Versioning is consolidated into one planned v1.1.0 release containing evaluation work, docs and the updated demo step. The planned v1.2.0 line was removed from README; CHANGELOG has no v1.2.0 entry. No tag was created.
+
+### Step 4: demo closing step
+
+- The 10 existing scenes, captions, narration, messages and expected labels remain unchanged.
+- `read_evaluation_metrics()` now parses the frozen-current column from the combined held-out comparison and the development AFTER column from `eval/RESULTS.md`.
+- The closing step displays combined precision 0.826 (38 of 46), recall 0.760 (38 of 50) and F1 0.792 first, then development AFTER precision 1.000 (28 of 28), recall 0.933 (28 of 30) and F1 0.966.
+- It quotes held-out failure case 1, the genuine electricity bill rated High, and states the small-set, separate-file, one-author, AI-development and no-real-world-accuracy limits.
+- Missing or unparsable `eval/RESULTS.md` still produces a safe pointer to the results file.
+- A parser check matched every displayed value exactly; 41 tests passed.

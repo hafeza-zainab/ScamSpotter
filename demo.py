@@ -90,43 +90,42 @@ SCENES = [
 
 # Closing step shown after SCENES. It has no narration audio. The metrics are
 # read from eval/RESULTS.md when the demo runs; the failure case summarises
-# case 3 in docs/FAILURE_CASES.md.
+# held-out case 1 in docs/FAILURE_CASES.md.
 EVALUATION_STEP = {
     "caption": "How well does it work?",
     "failure_case": (
-        "Still missed: “This is the Cyber Crime Branch. A parcel with illegal items was "
-        "booked using your Aadhaar. Stay on this video call and transfer your savings to "
-        "the verification account to avoid arrest.” This scam gets a Low risk because "
-        "neither the training data nor the rules cover this scam type yet."
+        "Held-out failure: “Adani Electricity: Bill of Rs. 3,180 for CA No. "
+        "EX152908471 is due on 10-12-2026. Pay via Adani Electricity app or official "
+        "site https://adani-electricity.example/pay to avoid late fee.” This genuine "
+        "message gets a High risk because payment and link rules both match."
     ),
     "limits": (
-        "Limits: both sets have only 50 fictional messages and one author per set. "
-        "The held-out set has no genuine messages, so it cannot test false positives. "
-        "The development AFTER numbers were tuned on that same set and are optimistic. "
-        "These are not real-world accuracy."
+        "Limits: the combined set has only 70 fictional messages. One author wrote the "
+        "scam and genuine files separately, while an AI assistant wrote and tuned on the "
+        "development set. These are not real-world accuracy."
     ),
     "wait_time": 10.0,
 }
 
 
 def read_evaluation_metrics(path: Path = RESULTS_FILE) -> dict[str, dict[str, str]] | None:
-    """Read held-out and development AFTER metrics exactly from eval/RESULTS.md."""
+    """Read combined held-out and development AFTER metrics from eval/RESULTS.md."""
     try:
         text = path.read_text(encoding="utf-8")
     except OSError:
         return None
 
-    _, heldout_found, heldout_rest = text.partition(
-        "### Original v1.0.0 rules on the held-out set"
+    _, combined_found, combined_rest = text.partition(
+        "### Original v1.0.0 rules on the combined set"
     )
     _, development_found, development_rest = text.partition(
         "### Metrics, before and after"
     )
-    if not heldout_found or not development_found:
+    if not combined_found or not development_found:
         return None
 
     tables = {
-        "heldout": heldout_rest.split("\n#", 1)[0],
+        "combined": combined_rest.split("\n#", 1)[0],
         "development_after": development_rest.split("\n#", 1)[0],
     }
     metrics = {name: {} for name in tables}
@@ -149,12 +148,12 @@ def evaluation_step_markdown(metrics: dict[str, dict[str, str]] | None) -> str:
     if metrics is None:
         numbers = "The evaluation results are in eval/RESULTS.md."
     else:
-        heldout = metrics["heldout"]
+        combined = metrics["combined"]
         development = metrics["development_after"]
         numbers = (
-            "**Held-out test (author-supplied, frozen rules):** "
-            f"precision **{heldout['Precision']}**, recall **{heldout['Recall']}**, "
-            f"F1 **{heldout['F1']}**. This set has 50 scam messages and no genuine messages.\n\n"
+            "**Combined held-out (author-supplied, frozen rules):** "
+            f"precision **{combined['Precision']}**, recall **{combined['Recall']}**, "
+            f"F1 **{combined['F1']}** (50 scam, 20 genuine).\n\n"
             "**Development set AFTER (AI-written, used for tuning):** "
             f"precision **{development['Precision']}**, "
             f"recall **{development['Recall']}**, F1 **{development['F1']}**."
