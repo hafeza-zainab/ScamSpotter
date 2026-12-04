@@ -13,7 +13,7 @@ RED_FLAG_RULES = [
     (
         "Sensitive information request",
         "It asks for an OTP, PIN, CVV, password, or verification code. These should stay private.",
-        r"\b(share|send|provide|tell|read|reply\s+with|enter|type|submit|reveal|bhejo|batao|daalo|likho|do)\b.{0,35}\b(otp|one[\s-]?time\s+password|verification\s+code|cvv|password|passcode|upi\s+pin|atm\s+pin|pin|secret\s+code)\b|\b(otp|one[\s-]?time\s+password|verification\s+code|cvv|password|passcode|upi\s+pin|atm\s+pin|pin|secret\s+code)\b.{0,35}\b(share|send|provide|tell|read|reply|enter|type|submit|reveal|bhejo|batao|daalo|likho|do)\b",
+        r"\b(share|send|provide|tell|read|reply\s+with|enter|type|submit|reveal|bhejo|batao|daalo|likho|do|bhejein|bhejen|bhejiye|batayein|bataein|bataen|batayen|bataiye|daalein|daalen|daaliye|dalein|dalen|daliye|likhein|likhen|likhiye|dein|dijiye)\b.{0,35}\b(otp|one[\s-]?time\s+password|verification\s+code|cvv|password|passcode|upi\s+pin|atm\s+pin|pin|secret\s+code)\b|\b(otp|one[\s-]?time\s+password|verification\s+code|cvv|password|passcode|upi\s+pin|atm\s+pin|pin|secret\s+code)\b.{0,35}\b(share|send|provide|tell|read|reply|enter|type|submit|reveal|bhejo|batao|daalo|likho|do|bhejein|bhejen|bhejiye|batayein|bataein|bataen|batayen|bataiye|daalein|daalen|daaliye|dalein|dalen|daliye|likhein|likhen|likhiye|dein|dijiye)\b",
     ),
     (
         "Money or UPI payment request",
@@ -50,14 +50,16 @@ def find_red_flags(text: str) -> list[dict[str, str]]:
     safe_secret_notice = re.search(
         r"\b(do\s+not|don't|never|cannot|can't)\s+share\b|"
         r"\b(don't|do\s+not)\s+tell\b|"
-        r"\b(kisi\s+ke\s+saath\s+share\s+mat|kisi\s+ko\s+mat\s+batana)\b",
+        r"\b(kisi\s+ke\s+saath\s+share\s+mat|kisi\s+ko\s+mat\s+batana)\b|"
+        r"\b(na|mat)\s+(bhejein|bhejen|bhejiye|batayein|bataein|bataen|batayen|bataiye|daalein|daalen|daaliye|dalein|dalen|daliye|likhein|likhen|likhiye|dein|dijiye)\b|"
+        r"\bshare\s+(na|mat)\s+(karein|karen|kariye|kijiye)\b",
         text,
         flags=re.IGNORECASE,
     )
     direct_secret_request = re.search(
         r"\b(share|send|provide|tell|read|reply\s+with|enter|type|submit|reveal)"
         r"\s+(your\s+)?(otp|pin|cvv|password|verification\s+code)\b|"
-        r"\b(otp|pin|cvv|password)\s+(bhejo|batao|daalo|likho|do)\b",
+        r"\b(otp|pin|cvv|password)\s+(bhejo|batao|daalo|likho|do|bhejein|bhejen|bhejiye|batayein|bataein|bataen|batayen|bataiye|daalein|daalen|daaliye|dalein|dalen|daliye|likhein|likhen|likhiye|dein|dijiye)\b",
         text,
         flags=re.IGNORECASE,
     )
