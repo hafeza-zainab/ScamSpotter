@@ -37,7 +37,8 @@ Paste a message into the local Streamlit app to get a Low, Medium, or High risk 
 - Color-coded Low, Medium, and High risk results.
 - Red flags with names and plain-English explanations.
 - Optional “Explain in simple words” summary based only on the model score and detected flags.
-- Guided demo that types fictional examples and runs each through the live rules and model.
+- A visible “What’s new” summary that compares the current app with the earlier STEM2Connect version.
+- Guided demo that types fictional examples, runs each through the live rules and model, and closes with the new evaluation evidence and limits.
 - Optional audio narration for the guided demo, generated from scene captions rather than scam messages.
 - Practical advice about links, OTPs, official bank contact details, and reporting cybercrime in India.
 - Clickable sample messages, including safe notices and Hinglish examples.

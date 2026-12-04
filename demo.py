@@ -19,6 +19,28 @@ RESULTS_FILE = Path(__file__).parent / "eval" / "RESULTS.md"
 VOICE = "en-GB-SoniaNeural"
 LOGGER = logging.getLogger(__name__)
 
+WHATS_NEW_TITLE = "✨ What's new in this version?"
+
+
+def whats_new_markdown() -> str:
+    """Explain the current update relative to the STEM2Connect version."""
+    return (
+        "Compared with the earlier **STEM2Connect** build:\n\n"
+        "- **Evaluation evidence:** added a reproducible runner and a 70-message "
+        "combined held-out set. Frozen rules produced precision **0.826**, recall "
+        "**0.760**, and F1 **0.792**.\n"
+        "- **Rule coverage:** added polite Hinglish request forms and electricity or "
+        "bijli department impersonation patterns.\n"
+        "- **Failure analysis:** documented all 20 combined-set errors, including a "
+        "genuine electricity bill rated High.\n"
+        "- **Guided demo:** now closes with the combined results, a known failure, "
+        "and the evaluation limits.\n"
+        "- **Narration:** fixed playback on Streamlit 1.67 and changed the voice to "
+        "`en-GB-SoniaNeural`.\n\n"
+        "**Unchanged:** the saved classifier and its 400-message training data. The "
+        "development-set improvement did not transfer to the held-out set."
+    )
+
 # Keep these scenes as editable data so the demo story can be changed easily.
 SCENES = [
     {
@@ -92,7 +114,7 @@ SCENES = [
 # read from eval/RESULTS.md when the demo runs; the failure case summarises
 # held-out case 1 in docs/FAILURE_CASES.md.
 EVALUATION_STEP = {
-    "caption": "How well does it work?",
+    "caption": "What's new, and how well does it work?",
     "failure_case": (
         "Held-out failure: “Adani Electricity: Bill of Rs. 3,180 for CA No. "
         "EX152908471 is due on 10-12-2026. Pay via Adani Electricity app or official "
@@ -102,9 +124,9 @@ EVALUATION_STEP = {
     "limits": (
         "Limits: the combined set has only 70 fictional messages. One author wrote the "
         "scam and genuine files separately, while an AI assistant wrote and tuned on the "
-        "development set. These are not real-world accuracy."
+        "development set. These figures are not real-world accuracy."
     ),
-    "wait_time": 10.0,
+    "wait_time": 18.0,
 }
 
 
@@ -144,7 +166,7 @@ def read_evaluation_metrics(path: Path = RESULTS_FILE) -> dict[str, dict[str, st
 
 
 def evaluation_step_markdown(metrics: dict[str, dict[str, str]] | None) -> str:
-    """Build the closing step text, pointing to the results file if unreadable."""
+    """Build the closing update and results text, with a safe results fallback."""
     if metrics is None:
         numbers = "The evaluation results are in eval/RESULTS.md."
     else:
@@ -158,7 +180,14 @@ def evaluation_step_markdown(metrics: dict[str, dict[str, str]] | None) -> str:
             f"precision **{development['Precision']}**, "
             f"recall **{development['Recall']}**, F1 **{development['F1']}**."
         )
-    return "\n\n".join([numbers, EVALUATION_STEP["failure_case"], EVALUATION_STEP["limits"]])
+    return "\n\n".join(
+        [
+            whats_new_markdown(),
+            numbers,
+            EVALUATION_STEP["failure_case"],
+            EVALUATION_STEP["limits"],
+        ]
+    )
 
 
 def wait(seconds: float, speed: float, on_tick=None) -> None:

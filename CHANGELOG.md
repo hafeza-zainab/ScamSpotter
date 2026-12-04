@@ -8,6 +8,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Changed
 
+- Added a visible “What’s new” panel and made the guided-demo closing step explicitly compare this update with the earlier STEM2Connect version.
 - Regenerated the guided-demo narration with the `en-GB-SoniaNeural` British English voice.
 
 ## [v1.1.1] - 2026-12-04
