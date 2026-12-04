@@ -371,3 +371,13 @@ The author supplied 20 genuine message scenarios. Before the file's first commit
 **Combined run:** `eval/results_holdout_combined.json` reports precision 0.826, recall 0.760 and F1 0.792, with confusion matrix `[[12, 8], [12, 38]]`. There are 20 errors: 12 false negatives and 8 false positives. The unrounded values and every error are in `eval/RESULTS.md`.
 
 **Original rules comparison:** a temporary evaluator loaded `pre-openbuild:rules.py` without editing repo files and wrote `eval/results_holdout_combined_v1.json`. Original v1.0.0 and frozen current rules produced identical combined metrics, confusion matrix, predictions, risk levels and red flags. The development-set improvements did not transfer to any held-out message. No tuning or fix followed these runs.
+
+### Step 2: held-out failure cases
+
+`docs/FAILURE_CASES.md` now leads with 3 verbatim held-out cases:
+
+1. A genuine electricity bill rated High: the required false-positive case.
+2. A marketplace QR/PIN scam with a Sensitive information flag but a Low risk.
+3. An emergency-friend transfer scam with no flags: the social-engineering case.
+
+Each case records expected vs predicted, red flags, likely cause and whether a general pattern could help. No fix was made. The original 3 development cases remain in a separate section labelled as AI-written data used for tuning.
