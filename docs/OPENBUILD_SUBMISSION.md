@@ -172,7 +172,7 @@ The model file and the 400-message training data were not changed. `model.pkl` i
   - Streamlit's AppTest ran `app.py` without exceptions. Clicking the "Fake KYC warning" example and **Check message** showed a High result.
   - `model.check_message()` rated the Fake KYC example High and the safe OTP notice Low.
 - **Rules-only fallback:** with the model and training data paths pointed at missing files, the app's analysis returned "model not available", Medium for the KYC scam and Low for the OTP notice.
-- **Secrets scan** of the diff against `pre-openbuild`: no keys, tokens, `.env` files, phone numbers or email addresses. The scan's other pattern matches were harmless: SHA-256 file hashes, long test-function names, a word list, dates and unrounded metric values.
+- **Secrets scan** of the diff against `pre-openbuild`: no keys, tokens, `.env` files, Indian mobile numbers or email addresses. Other broad-pattern matches were harmless: SHA-256 hashes, fictional transaction/order references, dates, metric decimals, test names, documentation links and ordinary long strings.
 
 ## Team
 

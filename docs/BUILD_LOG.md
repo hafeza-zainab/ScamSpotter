@@ -397,3 +397,24 @@ Each case records expected vs predicted, red flags, likely cause and whether a g
 - It quotes held-out failure case 1, the genuine electricity bill rated High, and states the small-set, separate-file, one-author, AI-development and no-real-world-accuracy limits.
 - Missing or unparsable `eval/RESULTS.md` still produces a safe pointer to the results file.
 - A parser check matched every displayed value exactly; 41 tests passed.
+
+### Step 5: final checks
+
+| Check | Result |
+|---|---|
+| Full tests | 41 passed |
+| Headless app | Started on free port 52555; health endpoint returned HTTP 200 with `ok`; `GET /` returned HTTP 200; server stopped, port released, 0 Streamlit processes left |
+| App page | Initial AppTest and Fake KYC check had 0 exceptions; High panel and 3 red-flag lines present |
+| Full demo AppTest | 0 initial exceptions, 0 final exceptions, no demo errors, completion message present |
+| Secrets scan vs `pre-openbuild` | 0 key/token/private-key/credential findings, 0 secret-like filenames, 0 Indian mobile numbers, 0 email addresses. Four non-`.example` URLs are public documentation/repository links in CHANGELOG. Broad long-string/number matches are hashes, metric decimals, dates, fictional transaction/order references, test names or ordinary strings. |
+| Frozen files since `8d9a0bd` | No change to rules, model code, training data, requirements, deployment config, evaluation runner, or any of the three source evaluation CSVs |
+| `model.pkl` | SHA-256 `8A5D91F3439B88931958A4133A62FEA41047862EFCD5497799CE58FB0CF856BB`, unchanged |
+
+### Final source hashes
+
+- `eval/messages.csv`: start/end `986CDAE8C9ECF7E4143C9B571667A96DEB467B68A317E4A4EFE558A302B2E520`.
+- `eval/holdout_messages.csv`: start/end `B938361686D07F44CDA963D987B3D26477214515E70C765808E407E894EA13C4`.
+- `eval/holdout_genuine.csv`: start/end `344059B1C943880B89B0E6CF1B60160D1A968A721585AE1F9EC415A8C6E89124`.
+- Generated `eval/holdout_combined.csv`: `01DB1E13E7DAABACBC7AAB735171BBB9ABD9633CD08E1924E2E09B5AAD7C5EA9`.
+
+No push, merge, main change, v1.1.0/v1.2.0 tag or post-held-out fix was made.
