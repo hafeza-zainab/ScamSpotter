@@ -78,3 +78,118 @@ The resume instruction said `eval/messages.csv` had been added and committed, bu
 1. Check that the file is saved to `C:\dev\Scam Message Checker\eval\messages.csv`. A file that is open in an editor but unsaved, or saved in another folder, will not count.
 2. Check that `git log --oneline -- eval/messages.csv` shows your commit on `openbuild-eval`.
 3. Re-run from Step 0.
+
+## 2026-12-04 — OpenBuild evaluation run, Steps 0 to 4 (evaluation set written by Kiro)
+
+### Kiro wrote eval/messages.csv
+
+At 15:28 the file was still missing. For this run the author gave a new instruction: "If eval/messages.csv still isn't written and committed then write it". Kiro therefore wrote the file and committed it on its own in `09f1815`. From then on it was treated as read-only.
+
+- **Content:** 50 fictional messages, 30 `scam` and 20 `genuine`, in English and Hinglish. They cover the scam types ScamSpotter targets, including fake KYC, UPI collect, OTP, refund, job, prize, courier, utility, loan and impersonation messages. The genuine messages include OTP notices, bank alerts, deliveries and chats.
+- **Independence:** Kiro wrote the messages before reading `rules.py`, the training data, the challenge, validation or fixture files, or the demo and app example messages. It had read `model.py` and the test files.
+- **Pre-commit check:** a script confirmed UTF-8 without a BOM, the header exactly `text,label`, only the two labels, no empty text and no duplicate rows. It found 0 exact, 0 normalised and 0 near duplicates (similarity at least 0.85) against the 400 training messages. A second scan found no runs of 10 or more digits, no email addresses, and no links outside `.example`.
+- **SHA-256 at the start of the evaluation:** `986CDAE8C9ECF7E4143C9B571667A96DEB467B68A317E4A4EFE558A302B2E520` (file on disk, CRLF line endings; git blob `1de7cce`).
+
+### Step 0: preflight (passed)
+
+| Check | Result |
+|---|---|
+| Branch and worktree | `openbuild-eval`, clean after the evaluation-set commit |
+| Tag `pre-openbuild` | `874375a` |
+| `model.pkl` | Present, ignored by git, SHA-256 matches the value logged above |
+| Test suite | 41 passed |
+| `eval/messages.csv` | UTF-8, header `text,label`, 30 scam and 20 genuine, no empty text, no duplicate rows, 0 exact duplicates with the training data |
+
+### Step 1: BEFORE evaluation (commit `91deecd`)
+
+Precision 1.000, recall 0.867, F1 0.929. Confusion matrix, rows true and columns predicted (genuine, scam): genuine 20 and 0, scam 4 and 26. All 4 errors are scam messages rated Low. Details are in `eval/RESULTS.md`, and the raw output is in `eval/results_before.json`.
+
+### Step 2: failure cases (commit `b757bec`)
+
+`docs/FAILURE_CASES.md` covers CSV lines 31 (polite Hinglish PIN request), 6 (electricity disconnection threat) and 17 ("digital arrest" police impersonation). The fourth error, line 30, is listed in `eval/RESULTS.md`.
+
+### Step 3: rule fixes
+
+Each fix changes only `rules.py` and is its own commit. After each one, the full test suite ran and passed (41 of 41). A `git merge-tree` simulation of reverting each fix alone on top of both fixes completed without conflicts.
+
+A comparison script ran the rules from `pre-openbuild` and the changed rules on every local message set. The sets are the 50 evaluation messages, the 400 training messages, the 10 challenge messages, the 20 messages in `docs/validation_messages.txt`, the 5 app examples and the 4 demo messages. The script used model probabilities from the saved `model.pkl`. The test phrases below are short sentences Kiro wrote to exercise each phrase family. None of them is an evaluation message.
+
+#### Fix 1: polite Hinglish forms of secret requests (commit `a83433a`)
+
+**Pattern changed:** the "Sensitive information request" rule matched only the informal Hinglish request verbs *bhejo, batao, daalo, likho, do*. The fix adds their polite imperative forms and common spellings to both verb lists of that rule and to the direct-request check: *bhejein, bhejen, bhejiye, batayein, bataein, bataen, batayen, bataiye, daalein, daalen, daaliye, dalein, dalen, daliye, likhein, likhen, likhiye, dein, dijiye*. It also adds the negated polite forms (*na/mat batayein*, *share na karein*) to the safety-notice check. Without that, a genuine Hinglish OTP warning such as "kisi ko na batayein" would now be flagged.
+
+```diff
+@@ -16 +16 @@ RED_FLAG_RULES = [
+-        r"\b(share|send|provide|tell|read|reply\s+with|enter|type|submit|reveal|bhejo|batao|daalo|likho|do)\b.{0,35}\b(otp|one[\s-]?time\s+password|verification\s+code|cvv|password|passcode|upi\s+pin|atm\s+pin|pin|secret\s+code)\b|\b(otp|one[\s-]?time\s+password|verification\s+code|cvv|password|passcode|upi\s+pin|atm\s+pin|pin|secret\s+code)\b.{0,35}\b(share|send|provide|tell|read|reply|enter|type|submit|reveal|bhejo|batao|daalo|likho|do)\b",
++        r"\b(share|send|provide|tell|read|reply\s+with|enter|type|submit|reveal|bhejo|batao|daalo|likho|do|bhejein|bhejen|bhejiye|batayein|bataein|bataen|batayen|bataiye|daalein|daalen|daaliye|dalein|dalen|daliye|likhein|likhen|likhiye|dein|dijiye)\b.{0,35}\b(otp|one[\s-]?time\s+password|verification\s+code|cvv|password|passcode|upi\s+pin|atm\s+pin|pin|secret\s+code)\b|\b(otp|one[\s-]?time\s+password|verification\s+code|cvv|password|passcode|upi\s+pin|atm\s+pin|pin|secret\s+code)\b.{0,35}\b(share|send|provide|tell|read|reply|enter|type|submit|reveal|bhejo|batao|daalo|likho|do|bhejein|bhejen|bhejiye|batayein|bataein|bataen|batayen|bataiye|daalein|daalen|daaliye|dalein|dalen|daliye|likhein|likhen|likhiye|dein|dijiye)\b",
+@@ -53 +53,3 @@ def find_red_flags(text: str) -> list[dict[str, str]]:
+-        r"\b(kisi\s+ke\s+saath\s+share\s+mat|kisi\s+ko\s+mat\s+batana)\b",
++        r"\b(kisi\s+ke\s+saath\s+share\s+mat|kisi\s+ko\s+mat\s+batana)\b|"
++        r"\b(na|mat)\s+(bhejein|bhejen|bhejiye|batayein|bataein|bataen|batayen|bataiye|daalein|daalen|daaliye|dalein|dalen|daliye|likhein|likhen|likhiye|dein|dijiye)\b|"
++        r"\bshare\s+(na|mat)\s+(karein|karen|kariye|kijiye)\b",
+@@ -60 +62 @@ def find_red_flags(text: str) -> list[dict[str, str]]:
+-        r"\b(otp|pin|cvv|password)\s+(bhejo|batao|daalo|likho|do)\b",
++        r"\b(otp|pin|cvv|password)\s+(bhejo|batao|daalo|likho|do|bhejein|bhejen|bhejiye|batayein|bataein|bataen|batayen|bataiye|daalein|daalen|daaliye|dalein|dalen|daliye|likhein|likhen|likhiye|dein|dijiye)\b",
+```
+
+**Why it is general:** the fix adds standard polite conjugations of the five verbs the rule already lists. It contains no wording taken from an evaluation message beyond single verb forms, and messages that sound official often use these polite forms. None of the 400 training messages uses them (script count: 0 scam, 0 safe), compared with 33 scam messages that use the informal forms.
+
+**Effect:** 3 evaluation scam messages gained the flag (lines 20, 28 and 31), and no genuine message did. Line 31 moved from Low to Medium and line 28 from Medium to High. Nothing changed in any other set.
+
+**Test phrases (flags before → after):**
+
+| Phrase | Before | After |
+|---|---|---|
+| "Kripya apna OTP batayein." | none | Sensitive information request |
+| "Apna UPI PIN yahan daalein." | none | Sensitive information request |
+| "Verification code bhejiye." | none | Sensitive information request |
+| "CVV bata dijiye." | none | Sensitive information request |
+| "Aapka OTP 123456 hai. Kisi ko na batayein." | none | none |
+| "OTP 654321 hai, ise kisi ke saath share na karein." | Sensitive information request | none |
+| "Apna PIN kabhi mat bataiye." | none | none |
+| "OTP kisi ko na dein." | none | none |
+| "Yeh OTP kisi ko na batayein, sirf hamare agent ko OTP batayein." | none | Sensitive information request |
+| "Your login OTP is 572913. Do not share it with anyone." | none | none |
+| "Delivery ke liye apna pin code bhejein." | none | Sensitive information request |
+| "Delivery ke liye apna pin code bhejo." | Sensitive information request | Sensitive information request |
+
+**Known limitation:** "pin" also means a postal PIN code, so "pin code bhejein" is flagged. The informal "pin code bhejo" was already flagged before this fix.
+
+#### Fix 2: electricity and bijli department impersonation (commit `6e2fde9`)
+
+**Pattern changed:** the "Possible company or government impersonation" rule now also matches *electricity officer*, *electricity department*, *power department* and *bijli vibhag/vibhaag/department/officer/adhikari*.
+
+```diff
+@@ -31 +31 @@ RED_FLAG_RULES = [
+-        r"\b(we\s+are\s+from|calling\s+from|official\s+(?:bank|government|courier)|bank\s+(?:security\s+team|support\s+team|officer|agent)|government\s+(?:officer|department|agent)|courier\s+(?:agent|department|support)|aadhaar\s+(?:office|department)|income\s+tax\s+department|rbi\s+officer|sarkari\s+adhikari|bank\s+ki\s+taraf\s+se)\b",
++        r"\b(we\s+are\s+from|calling\s+from|official\s+(?:bank|government|courier)|bank\s+(?:security\s+team|support\s+team|officer|agent)|government\s+(?:officer|department|agent)|courier\s+(?:agent|department|support)|aadhaar\s+(?:office|department)|income\s+tax\s+department|rbi\s+officer|sarkari\s+adhikari|bank\s+ki\s+taraf\s+se|electricity\s+(?:officer|department)|power\s+department|bijli\s+(?:vibhag|vibhaag|department|officer|adhikari))\b",
+```
+
+**Why it is general:** it adds a phrase family for one kind of sender, a utility department or its officer, in English and Hinglish. It follows the same pattern as the rule's existing "income tax department" and "government officer" phrases. It matches the department or officer name, not the wording of any evaluation message.
+
+**Effect:** 2 evaluation scam messages gained the flag (lines 6 and 26), and no genuine message did. Line 6 moved from Low to Medium and line 26 from Medium to High. Nothing changed in any other set.
+
+**Side effect, checked with test phrases:** genuine-sounding notices that mention these departments now get the impersonation flag.
+
+| Phrase | Risk after fix 2 | Score | p(scam) |
+|---|---|---|---|
+| "Electricity department: planned power cut in your area on Sunday from 10 am to 2 pm." | Low | 0.372 | 0.276 |
+| "The electricity officer said the transformer will be repaired tonight." | Low | 0.372 | 0.276 |
+| "Our power department officer will visit to read the meter." | **Medium** | 0.442 | 0.404 |
+| "Pay your electricity bill on the official electricity board website." | no flag | | |
+
+Revert this fix (`git revert 6e2fde9`) if that trade-off is not acceptable.
+
+#### Fixes considered but not made
+
+- **Requests for card or account details and date of birth (CSV line 30).** In the comparison script this change added the sensitive-information flag to 5 evaluation scam messages and to no genuine message. Line 30 moved from Low to Medium, and nothing changed in the other sets. Kiro did not make it for two reasons: the two-fix limit, and it edits the same regex line as fix 1, so the two could not be reverted separately. It is a reasonable next fix, after checking genuine messages such as e-statement notices that ask for a date of birth.
+- **Police or cyber-crime impersonation plus an arrest threat (CSV line 17).** This needs two new rule hits to reach Medium. Words such as "police", "arrest" and "legal action" also appear in genuine messages. Training examples of this scam family would be the better fix, but this round does not retrain the model.
+
+### Step 4: AFTER evaluation (commit `08cfd3d`)
+
+Precision 1.000, recall 0.933, F1 0.966. Confusion matrix: genuine 20 and 0, scam 2 and 28. Lines 17 and 30 remain misclassified. These numbers were tuned on the same 50 messages that Kiro wrote, so they are optimistic. `eval/RESULTS.md` has the side-by-side tables and the raw output is in `eval/results_after.json`.
+
+### Notes
+
+- Twice, a test run ended with exit code -1 and no pytest output, and the second time the terminal showed `^C`. That points to an interrupted terminal rather than a failing test. Each time an immediate re-run passed 41 of 41.
+- `model.pkl` and `data/messages.csv` kept the hashes logged above throughout Steps 0 to 4.
