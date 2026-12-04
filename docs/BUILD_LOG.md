@@ -322,3 +322,22 @@ A separate no-edit comparison loaded `pre-openbuild:rules.py` with `git show` an
 - It keeps development failure case 3 and states that each set has 50 fictional messages and one author, the held-out set has no genuine messages, development AFTER was tuned on the same set, and the figures are not real-world accuracy.
 - If `eval/RESULTS.md` is missing or the expected tables cannot be parsed, the step points to that file instead of raising an error.
 - A parser check matched every displayed value exactly to `eval/RESULTS.md`; 41 tests passed.
+
+### Step 4: final local checks
+
+| Check | Result |
+|---|---|
+| Full tests | 41 passed |
+| Headless app | Started on free port 53755; `/_stcore/health` returned HTTP 200 with `ok`; `GET /` returned HTTP 200; server stopped and the port was free |
+| App page | AppTest initial run and Fake KYC check had 0 exceptions; the example showed High with 3 red-flag lines |
+| Full guided demo | Fast, sound off; 0 initial exceptions, 0 final exceptions, no demo errors, completion message present |
+| Secrets scan vs `pre-openbuild` | 0 AWS, Google, OpenAI, GitHub or Slack keys; 0 private-key blocks, bearer tokens or credential assignments; 0 secret-like filenames; 0 Indian mobile numbers; 0 email addresses. The 4 non-`.example` URLs are public documentation or repository links in `CHANGELOG.md`. Other broad-pattern matches are hashes, dates, metric decimals, test names or ordinary long strings. |
+| Frozen files after `cdc36ab` | No change to `rules.py`, `model.py`, `data/messages.csv`, `requirements.txt`, `eval/run_eval.py`, deployment config, or either evaluation CSV |
+| `model.pkl` | SHA-256 `8A5D91F3439B88931958A4133A62FEA41047862EFCD5497799CE58FB0CF856BB`, unchanged |
+
+### Step 5: final hashes and commits
+
+- `eval/holdout_messages.csv`: start and end SHA-256 `B938361686D07F44CDA963D987B3D26477214515E70C765808E407E894EA13C4`; no diff after commit `cdc36ab`.
+- `eval/messages.csv`: start and end SHA-256 `986CDAE8C9ECF7E4143C9B571667A96DEB467B68A317E4A4EFE558A302B2E520`; no diff after its creation commit.
+- Held-out set: `cdc36ab`; results: `d3a5795`; documentation wording: `b65dba1`; demo step: `7f3296d`.
+- No rule or model fix followed the held-out result. No push, merge or new v1.1.0/v1.2.0 tag was made.
