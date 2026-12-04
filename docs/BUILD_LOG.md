@@ -341,3 +341,33 @@ A separate no-edit comparison loaded `pre-openbuild:rules.py` with `git show` an
 - `eval/messages.csv`: start and end SHA-256 `986CDAE8C9ECF7E4143C9B571667A96DEB467B68A317E4A4EFE558A302B2E520`; no diff after its creation commit.
 - Held-out set: `cdc36ab`; results: `d3a5795`; documentation wording: `b65dba1`; demo step: `7f3296d`.
 - No rule or model fix followed the held-out result. No push, merge or new v1.1.0/v1.2.0 tag was made.
+
+## 2026-12-04 — Genuine and combined held-out evaluation
+
+### Genuine file creation (commit `8d9a0bd`)
+
+The author supplied 20 genuine message scenarios. Before the file's first commit, Kiro mechanically replaced live-looking phone numbers, account references and URLs with masked values or reserved `.example` domains. The scenarios and labels remain author-supplied. `eval/holdout_genuine.csv` was then treated as read-only.
+
+### Step 0: preflight
+
+| Check | Result |
+|---|---|
+| Branch and worktree | `openbuild-eval`, clean at frozen commit `8d9a0bd` |
+| Tests | 41 passed |
+| Genuine file | Valid UTF-8 without BOM; exact `text,label` header; 20 rows, all `genuine`; every message field double-quoted |
+| Empty or duplicate data | 0 empty texts, 0 duplicate rows, 0 duplicate texts |
+| Exact duplicates | 0 against the 400 training messages, 0 against the AI-written development set, 0 against the 50 held-out scams |
+| `eval/messages.csv` SHA-256 at start | `986CDAE8C9ECF7E4143C9B571667A96DEB467B68A317E4A4EFE558A302B2E520` |
+| `eval/holdout_messages.csv` SHA-256 at start | `B938361686D07F44CDA963D987B3D26477214515E70C765808E407E894EA13C4` |
+| `eval/holdout_genuine.csv` SHA-256 at start | `344059B1C943880B89B0E6CF1B60160D1A968A721585AE1F9EC415A8C6E89124` |
+| `model.pkl` SHA-256 | `8A5D91F3439B88931958A4133A62FEA41047862EFCD5497799CE58FB0CF856BB` |
+
+### Step 1: genuine and combined evaluations
+
+**Genuine-only run:** `eval/results_holdout_genuine.json` contains 20 genuine messages and no scams. The scam-positive metric functions report precision 0.0, recall 0.0 and F1 0.0 because there is no positive class. The useful outcome is the confusion matrix `[[12, 8], [0, 0]]`: 12 genuine messages rated Low and 8 false positives rated Medium or High. `eval/RESULTS.md` lists every message's risk and red flags.
+
+**Combined file:** a script concatenated the 50 scam rows and 20 genuine rows without reserializing or editing either source, keeping one header. It verified the output line-for-line. `eval/holdout_combined.csv` has 70 rows (50 scam, 20 genuine), no empty or duplicate text, no exact training or development duplicate, and SHA-256 `01DB1E13E7DAABACBC7AAB735171BBB9ABD9633CD08E1924E2E09B5AAD7C5EA9`.
+
+**Combined run:** `eval/results_holdout_combined.json` reports precision 0.826, recall 0.760 and F1 0.792, with confusion matrix `[[12, 8], [12, 38]]`. There are 20 errors: 12 false negatives and 8 false positives. The unrounded values and every error are in `eval/RESULTS.md`.
+
+**Original rules comparison:** a temporary evaluator loaded `pre-openbuild:rules.py` without editing repo files and wrote `eval/results_holdout_combined_v1.json`. Original v1.0.0 and frozen current rules produced identical combined metrics, confusion matrix, predictions, risk levels and red flags. The development-set improvements did not transfer to any held-out message. No tuning or fix followed these runs.
