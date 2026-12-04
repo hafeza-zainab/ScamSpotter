@@ -63,19 +63,21 @@ The outputs below were produced with `result_view.analyze_message()`, the functi
 
 Every number in this section is copied from `eval/RESULTS.md`. "Scam" is the positive class, and a Medium or High risk counts as a scam prediction.
 
-### Held-out test first: author-supplied, frozen rules, no tuning afterwards
+### Combined held-out result first: author-supplied, frozen rules, no tuning afterwards
 
-The repository author supplied 50 fictional scam messages in `eval/holdout_messages.csv`. Kiro only replaced live-looking domains, phone numbers and a UPI handle with safe placeholders before the file's first commit. The rules were then frozen. No result from this set was used to tune the model or rules.
+The repository author separately supplied 50 fictional scam messages and 20 fictional genuine messages. `eval/holdout_combined.csv` concatenates the two source files exactly. Kiro only replaced live-looking contact details and URLs with safe placeholders before each source file's first commit. The rules were frozen before either evaluation, and no held-out result was used for tuning.
 
 | Metric | Frozen current rules | Original v1.0.0 rules |
 |---|---|---|
-| Precision | 1.000 (38 of 38) | 1.000 (38 of 38) |
+| Precision | 0.826 (38 of 46) | 0.826 (38 of 46) |
 | Recall | 0.760 (38 of 50) | 0.760 (38 of 50) |
-| F1 | 0.864 | 0.864 |
+| F1 | 0.792 | 0.792 |
 
-The frozen current and original v1.0.0 rules both produced the confusion matrix `[[0, 0], [12, 38]]` for labels `[genuine, scam]`. All 12 errors were scam messages rated Low. The two development-set rule fixes made no prediction, risk or flag change on the held-out set.
+Both versions produced confusion matrix `[[12, 8], [12, 38]]` for labels `[genuine, scam]`: 12 genuine messages rated Low, 8 genuine messages rated Medium or High, 12 scams rated Low and 38 scams rated Medium or High.
 
-**Important limitation:** all 50 author-supplied messages are scams, with 0 genuine examples. The set measures scam recall but cannot test false positives. Its precision is 1.000 because there are no genuine messages; this does not establish precision on a balanced or real-world sample.
+The original and current rules also produced identical predictions, risk levels and red flags for every held-out message. **The two development-set rule fixes made no difference on the held-out scams, and the development improvement did not transfer to the combined held-out result.**
+
+The genuine-only check found 8 false positives among the 20 genuine messages. The false positives include routine payment or debit notices, delivery OTP wording and several legitimate-looking links. `docs/FAILURE_CASES.md` leads with a genuine electricity-bill false positive, a flagged scam that still rated Low and a no-flag emergency-friend scam.
 
 ### Development set: AI-written and used for tuning
 
@@ -94,25 +96,20 @@ Development confusion matrices (rows are the true label):
 | genuine | 20 | 0 | 20 | 0 |
 | scam | 4 | 26 | 2 | 28 |
 
-`docs/FAILURE_CASES.md` explains three development failures:
-
-1. A polite Hinglish request, "PIN daalein". Fixed by fix 1.
-2. An electricity-disconnection threat. Fixed by fix 2.
-3. A "digital arrest" police impersonation. Not fixed: neither the training data nor the rules cover it.
-
 The development-set rule fixes are:
 
 - `a83433a`: polite Hinglish request forms such as *batayein*, *daalein* and *bhejiye*.
 - `6e2fde9`: electricity and bijli department impersonation.
 
-Both are in `docs/BUILD_LOG.md` with their diffs. Fix 2 has a known side effect: some genuine notices that mention a power department now get an impersonation flag.
+Both are documented in `docs/BUILD_LOG.md`. The AFTER development numbers are optimistic because the fixes were selected on that same AI-written set.
 
 ### Evaluation limits
 
-- Each set has only 50 fictional messages and one author: one human author for the held-out scenarios and one AI assistant for the development set.
-- The held-out set has no genuine examples, so it cannot measure false positives.
-- The development AFTER numbers are optimistic because the fixes were selected on that same set.
-- Neither set was sampled from real messages. None of these numbers is real-world accuracy.
+- The combined held-out set has 70 fictional messages, but the scam and genuine files were written separately rather than sampled together.
+- One human author wrote both held-out files. One AI assistant wrote the development set and used it for tuning.
+- The sets are small and were not sampled from real messages.
+- The development AFTER improvement did not transfer to the held-out messages.
+- None of these numbers is real-world accuracy.
 
 ## Stack, datasets and credits
 
@@ -120,7 +117,7 @@ Both are in `docs/BUILD_LOG.md` with their diffs. Fix 2 has a known side effect:
 - **Training data:** 400 synthetic messages (200 scam, 200 safe) generated from fictional templates by `data/generate_dataset.py`. They are not real messages.
 - **Other checks bundled with the app:** a 10-message challenge set (`data/challenge_messages.csv`) and a manual validation list (`docs/validation_messages.txt`), both fictional.
 - **OpenBuild development set:** `eval/messages.csv`, 50 fictional messages written by Kiro (30 scam, 20 genuine), used to select the two rule fixes.
-- **OpenBuild held-out set:** `eval/holdout_messages.csv`, 50 fictional scam scenarios supplied by the repository author. Kiro only sanitized contact details before its first commit. It was not used for tuning.
+- **OpenBuild held-out files:** `eval/holdout_messages.csv` has 50 author-supplied scams; `eval/holdout_genuine.csv` has 20 author-written genuine messages; `eval/holdout_combined.csv` is their exact concatenation. Kiro only sanitized contact details before each source file's first commit. None was used for tuning.
 - **Credits:** Streamlit, scikit-learn, joblib and edge-tts (en-IN-NeerjaNeural voice). The 1930 helpline and cybercrime.gov.in are India's official cyber-fraud reporting channels.
 
 ## AI-assistance disclosure
@@ -128,8 +125,8 @@ Both are in `docs/BUILD_LOG.md` with their diffs. Fix 2 has a known side effect:
 - **OpenAI Codex** helped build the original app (scaffolding, synthetic data generator, rules, classifier, Streamlit UI and demo, docs and tests). It also wrote OpenBuild Phase A: `eval/run_eval.py`, its test fixture and its tests.
 - **Kiro** did the later OpenBuild steps:
   - wrote the 50-message AI development set;
-  - sanitized contact details in the author's held-out scenarios before their first commit;
-  - ran the development BEFORE/AFTER and frozen held-out evaluations;
+  - sanitized contact details in both author-supplied held-out files before their first commits;
+  - ran the development, scam-only, genuine-only and combined held-out evaluations;
   - wrote the failure analysis;
   - made the two rule fixes;
   - ran the local checks;
@@ -143,20 +140,23 @@ Both are in `docs/BUILD_LOG.md` with their diffs. Fix 2 has a known side effect:
 - **New for OpenBuild,** on branch `openbuild-eval`:
   - the evaluation runner, its fixture and its tests (`eval/run_eval.py`, `tests/fixtures/eval_sample.csv`, `tests/test_run_eval.py`);
   - the AI-written 50-message development set (`eval/messages.csv`);
-  - the author-supplied 50-message held-out set (`eval/holdout_messages.csv`);
-  - the results (`eval/RESULTS.md` and the four JSON reports);
+  - the author-supplied held-out files (`eval/holdout_messages.csv`, `eval/holdout_genuine.csv` and generated `eval/holdout_combined.csv`);
+  - the results (`eval/RESULTS.md` and seven JSON reports);
   - the failure analysis (`docs/FAILURE_CASES.md`);
   - the two rule fixes in `rules.py` (`a83433a`, `6e2fde9`);
   - the build log (`docs/BUILD_LOG.md`), this document and the README's OpenBuild update section.
+
+All OpenBuild evaluation work, documentation and the updated guided-demo closing step are consolidated into the single planned v1.1.0 release. No separate follow-up release is planned for this branch.
 
 The model file and the 400-message training data were not changed. `model.pkl` is not tracked by git, so its SHA-256 is recorded in `eval/RESULTS.md` instead.
 
 ## Limitations
 
 - The model was trained on only 400 synthetic, template-generated messages. It has not learned scam types those templates leave out, such as "digital arrest" police impersonation.
-- The held-out set is small and contains 50 scams but no genuine examples. It measures scam recall but cannot measure false positives.
-- The AI-written development set is also small. Its AFTER results were tuned on those same 50 messages and are optimistic.
-- Both OpenBuild sets are fictional, with one author per set. Neither set establishes real-world accuracy.
+- The combined held-out set is small. Its 50 scam and 20 genuine messages were written as separate files rather than sampled together.
+- One human author wrote both held-out files; one AI assistant wrote the development set and used it for tuning.
+- The development AFTER improvement did not transfer to any held-out message. The original and current rules produced identical combined results.
+- These small fictional sets do not establish real-world accuracy.
 - Rules can miss new wording and can flag genuine messages. For example, fix 2 flags genuine notices that mention an electricity or power department, and "pin" also matches postal PIN codes.
 - Hinglish coverage is limited to romanised Hindi. No training message contains Devanagari script.
 - A Low result is not proof of safety. Users should always verify through official channels.
@@ -164,8 +164,8 @@ The model file and the 400-message training data were not changed. `model.pkl` i
 ## How the main feature was tested
 
 - **Automated tests:** 41 pass. That is the original 37, also confirmed by running the suite on an extracted copy of tag `pre-openbuild`, plus 4 tests for the evaluation runner. The suite was re-run after each rule fix.
-- **Evaluation runner:** `python eval/run_eval.py` calls the same `model.check_message()` the app uses. It produced the development BEFORE/AFTER reports and the frozen held-out report. The held-out results were not used for tuning.
-- **Original-rule comparison:** a temporary script loaded `pre-openbuild:rules.py` with `git show`, without editing the repo. The original rules and frozen current rules produced the same held-out results.
+- **Evaluation runner:** `python eval/run_eval.py` calls the same `model.check_message()` the app uses. It produced development BEFORE/AFTER, scam-only held-out, genuine-only held-out and combined held-out reports. No held-out result was used for tuning.
+- **Original-rule comparison:** a temporary script loaded `pre-openbuild:rules.py` with `git show`, without editing the repo. Original and frozen current rules produced identical combined held-out results.
 - **Side-effect check:** a comparison script ran the old and new rules on the training, challenge, validation, app-example and demo messages. Neither fix changed a flag or a risk level there. Short test phrases showed where the fixes do and don't fire.
 - **App smoke test:**
   - The Streamlit app started headless on a free local port. The health endpoint answered `ok`, and `GET /` returned HTTP 200. The server was then stopped.

@@ -381,3 +381,10 @@ The author supplied 20 genuine message scenarios. Before the file's first commit
 3. An emergency-friend transfer scam with no flags: the social-engineering case.
 
 Each case records expected vs predicted, red flags, likely cause and whether a general pattern could help. No fix was made. The original 3 development cases remain in a separate section labelled as AI-written data used for tuning.
+
+### Step 3: submission docs and release consolidation
+
+- `docs/OPENBUILD_SUBMISSION.md`, README and CHANGELOG now lead with the combined held-out result: precision 0.826 (38 of 46), recall 0.760 (38 of 50), F1 0.792 and confusion matrix `[[12, 8], [12, 38]]`.
+- They state that original v1.0.0 and frozen current rules produced identical held-out outputs. The development improvement did not transfer.
+- Limits are explicit: the scam and genuine held-out files were written separately by one human author, the development set was AI-written and used for tuning, all sets are small and fictional, and the figures are not real-world accuracy.
+- Versioning is consolidated into one planned v1.1.0 release containing evaluation work, docs and the updated demo step. The planned v1.2.0 line was removed from README; CHANGELOG has no v1.2.0 entry. No tag was created.

@@ -6,11 +6,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased] (planned v1.1.0)
 
-OpenBuild upgrade, on branch `openbuild-eval`. It is not tagged yet.
+OpenBuild upgrade, including the evaluation work, documentation and updated demo step, on branch `openbuild-eval`. It is not tagged yet.
 
 ### Evaluation
 
-- **Held-out test (reported first):** `eval/holdout_messages.csv` contains 50 author-supplied fictional scam messages and 0 genuine messages. Kiro only replaced live-looking contact details with safe placeholders before the first commit. The frozen current rules produced precision 1.000 (38 of 38), recall 0.760 (38 of 50) and F1 0.864. The original v1.0.0 rules produced the same results. The 12 misses were recorded as-is, and no tuning followed.
+- **Combined held-out result (reported first):** 70 author-supplied fictional messages, formed by exact concatenation of 50 scams and 20 genuine messages written separately. Frozen current rules produced precision 0.826 (38 of 46), recall 0.760 (38 of 50) and F1 0.792, with confusion matrix `[[12, 8], [12, 38]]`. The 20 errors comprise 12 false negatives and 8 false positives. No tuning followed.
+- **Original-rule comparison:** the original v1.0.0 rules produced the same combined metrics, confusion matrix, predictions, risks and flags. The two development-set fixes made no difference on the held-out scams or genuine messages; the development improvement did not transfer.
 - **Development set:** `eval/messages.csv` contains 50 fictional messages (30 scam, 20 genuine) written by Kiro. It was used to find failures and tune the two rule fixes.
 
   | Development metric | BEFORE | AFTER |
@@ -19,9 +20,9 @@ OpenBuild upgrade, on branch `openbuild-eval`. It is not tagged yet.
   | Recall | 0.867 (26 of 30) | 0.933 (28 of 30) |
   | F1 | 0.929 | 0.966 |
 
-- **Failure cases:** `docs/FAILURE_CASES.md` keeps the 3 analysed development-set failures and lists all 12 held-out misses without proposing more tuning.
+- **Failure cases:** `docs/FAILURE_CASES.md` leads with 3 held-out cases, including a false positive, then preserves 3 AI-written development cases in a separate section.
 - **Rule fixes:** two development-set fixes, `a83433a` (polite Hinglish request forms) and `6e2fde9` (electricity and bijli department impersonation). Each is described under "Changed" below and can be reverted on its own.
-- **Limits:** both sets have only 50 messages and one author per set. The development AFTER numbers were tuned on that same AI-written set, so they are optimistic. The held-out set has no genuine examples, so it measures scam recall but cannot test false positives. None of these numbers is real-world accuracy.
+- **Limits:** the held-out scam and genuine files were written separately by one author, and the AI-written development set was used for tuning. The sets are small, fictional and not sampled from real traffic. None of these numbers is real-world accuracy.
 
 ### Added
 
@@ -29,10 +30,12 @@ OpenBuild upgrade, on branch `openbuild-eval`. It is not tagged yet.
 - `tests/fixtures/eval_sample.csv` and `tests/test_run_eval.py`: a six-row fictional fixture and tests for the runner's report shape, metric maths, file output and CSV validation.
 - `docs/BUILD_LOG.md`: a step-by-step log of the OpenBuild work.
 - `eval/messages.csv`: an AI-written 50-message fictional development set (30 scam, 20 genuine; English and Hinglish), used to find failures and tune the two rule fixes.
-- `eval/holdout_messages.csv`: an author-supplied 50-message held-out set (50 scam, 0 genuine), evaluated with frozen rules and not used for tuning.
-- `eval/RESULTS.md` and four JSON reports: development results before and after the fixes, plus held-out results for the frozen current and original v1.0.0 rules.
+- `eval/holdout_messages.csv` and `eval/holdout_genuine.csv`: author-supplied held-out files with 50 scam and 20 genuine messages, respectively, not used for tuning.
+- `eval/holdout_combined.csv`: an exact concatenation of the two held-out source files.
+- `eval/RESULTS.md` and seven JSON reports: development BEFORE/AFTER, scam-only held-out, genuine-only held-out and combined held-out results, including original v1.0.0 comparisons.
 - `docs/FAILURE_CASES.md`: analysis of three misclassified evaluation messages.
 - `docs/OPENBUILD_SUBMISSION.md` and an "OpenBuild update" section in `README.md`.
+- A guided-demo closing step that reads the combined held-out and development AFTER metrics from `eval/RESULTS.md` at run time. It is part of the same planned v1.1.0 release.
 
 ### Changed
 

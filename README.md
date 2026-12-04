@@ -109,20 +109,21 @@ For the AI OpenBuild hackathon, this project is split into pre-existing work and
 - **New, on branch `openbuild-eval`:**
   - an evaluation runner with its tests (`eval/run_eval.py`, `tests/test_run_eval.py`, `tests/fixtures/eval_sample.csv`);
   - an AI-written 50-message development set (`eval/messages.csv`) used to find failures and tune two rule fixes;
-  - an author-supplied 50-message held-out set (`eval/holdout_messages.csv`) run with frozen rules and not used for tuning;
-  - development BEFORE/AFTER and held-out results (`eval/RESULTS.md`);
+  - author-supplied held-out files with 50 scam and 20 genuine messages (`eval/holdout_messages.csv`, `eval/holdout_genuine.csv`), plus their generated combined file;
+  - development BEFORE/AFTER, genuine-only and combined held-out results (`eval/RESULTS.md`);
   - failure analysis (`docs/FAILURE_CASES.md`);
   - two small rule fixes in `rules.py`;
   - a build log (`docs/BUILD_LOG.md`);
   - submission notes (`docs/OPENBUILD_SUBMISSION.md`).
 
-The model file and the 400-message training data were not changed. Kiro, an AI assistant, wrote the development messages and did the later OpenBuild work. The repository author supplied the held-out scam scenarios; Kiro only sanitized contact details before the file's first commit. The held-out set has 50 scam messages and no genuine messages, so it measures scam recall but cannot test false positives. Neither set supports real-world accuracy claims. See `docs/OPENBUILD_SUBMISSION.md` for the full disclosure.
+The combined held-out run produced precision 0.826 (38 of 46), recall 0.760 (38 of 50) and F1 0.792, with 12 false negatives and 8 false positives. Original v1.0.0 and frozen current rules produced identical held-out results: the development-set improvement did not transfer. The scam and genuine files were written separately by one author, the development set was AI-written and used for tuning, and all sets are small and fictional. These numbers are not real-world accuracy.
+
+The model file and the 400-message training data were not changed. Kiro wrote the development messages and did the later OpenBuild work. The repository author supplied both held-out files; Kiro only sanitized contact details before each file's first commit. See `docs/OPENBUILD_SUBMISSION.md` for the full disclosure.
 
 ## Version history
 
 - **v1.0.0**: the app as submitted to STEM2Connect (same commit as tag `pre-openbuild`).
-- **v1.1.0** (planned): the OpenBuild upgrade, with evaluation tooling, AI-written development results, an author-supplied held-out test, failure analysis and rule fixes.
-- **v1.2.0** (planned): an updated guided demo.
+- **v1.1.0** (planned): one OpenBuild release containing the evaluation tooling and sets, held-out and development results, failure analysis, rule fixes, documentation and updated guided-demo closing step.
 
 Details are in [CHANGELOG.md](CHANGELOG.md).
 
