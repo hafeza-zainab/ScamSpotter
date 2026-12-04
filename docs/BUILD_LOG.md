@@ -217,3 +217,57 @@ Precision 1.000, recall 0.933, F1 0.966. Confusion matrix: genuine 20 and 0, sca
 
 - `docs/OPENBUILD_SUBMISSION.md` covers the Devpost text: idea, features, method, three examples copied from real `result_view.analyze_message()` output, the evaluation with numbers copied from `eval/RESULTS.md`, stack, datasets and credits, the AI disclosure, the pre-existing and new split, limitations, testing, and the team placeholder `[YOUR NAME]`.
 - `README.md` has a new "OpenBuild update" section with the same split and the placeholder `TODO-add-link-to-tag` for the tag link. No other README text changed.
+
+## 2026-12-04 — Versioning, Parts A to C
+
+All three parts ran. `eval/messages.csv` kept SHA-256 `986CDAE8C9ECF7E4143C9B571667A96DEB467B68A317E4A4EFE558A302B2E520` throughout.
+
+### Part A: v1.0.0 tag and CHANGELOG (commit `e0477c9`)
+
+- The branch was `openbuild-eval`, the worktree was clean, and 41 tests passed.
+- Kiro created the lightweight local tag `v1.0.0` with `git tag v1.0.0 pre-openbuild`. Both `v1.0.0^{commit}` and `pre-openbuild^{commit}` resolve to `874375a99d31366a3024901d1c7651eae7ff20bc`. `pre-openbuild` was not moved. No v1.1.0 or v1.2.0 tag was created.
+- `CHANGELOG.md` follows the Keep a Changelog layout. It has a `v1.0.0` section (2026-11-07, the same commit as `pre-openbuild`, 37 tests) and an "Unreleased (planned v1.1.0)" section that lists the branch's work without numbers.
+
+### Part B: CHANGELOG for v1.1.0 (commit `2339f56`)
+
+- **Preconditions:** `eval/RESULTS.md` and `eval/messages.csv` both exist.
+- **CHANGELOG:** the Unreleased section now describes the evaluation set, the BEFORE and AFTER metrics, the 3 failure cases, the two fixes (`a83433a`, `6e2fde9`, hashes taken from `git log`) and the limits sentence. A string check confirmed that each of the six metric strings in the CHANGELOG also appears in `eval/RESULTS.md`.
+- **Deviation from the prompt:** the prompt asked for the set to be described as "hand-written ... (written by me)". That would be false, because Kiro wrote the messages. The CHANGELOG says so instead.
+- **README:** a new "Version history" section has three lines (v1.0.0, planned v1.1.0, planned v1.2.0) and a link to `CHANGELOG.md`. No other README line changed (0 removed lines in the diff).
+- **Tests:** 41 passed.
+
+### Part C: demo update (commit `9511f43`)
+
+**How the demo is built.** The guided demo lives in `demo.py`.
+
+- `SCENES` is a list of 10 dictionaries with `caption`, `narration`, `message`, `expected_label`, `wait_time` and, on scene 6, `show_explanation`.
+- Scenes 3 to 6 type a fictional message and analyse it with `result_view.analyze_message()`, the same function the **Check message** button uses.
+- Narration audio is `assets/audio/scene_NN.mp3`, generated from each scene's `narration` by `tools/generate_audio.py` with edge-tts.
+- `run_demo()` loops over the scenes.
+- `tests/test_demo.py` checks each sample's expected risk. `tests/test_demo_audio.py` requires exactly 10 scenes, each with an audio file.
+
+**Sample messages checked against the narration** (`model.check_message()`, current rules):
+
+| Scene | What the narration and caption say | Real risk | Real red flags | Mismatch? |
+|---|---|---|---|---|
+| 3 | A fictional bank KYC warning asks for an OTP | High (0.888) | Urgency or threat; Sensitive information request | No |
+| 4 | Scam wording can mix English and Hindi | High (1.0) | Urgency or threat; Money or UPI payment request; Prize or lottery claim | No |
+| 5 | A genuine transaction alert can mention a bank without asking you to act | Low (0.123) | none | No |
+| 6 | The simple explanation uses the model score and detected red flags | Medium (0.656) | Sensitive information request | No |
+
+No mismatch was found, so no narration or sample text changed. Earlier, the comparison script showed that the two rule fixes do not change any demo message's flags or risk.
+
+One observation, left unchanged: on scene 6 the template explanation says the model's 79% score "is high", but the combined risk is Medium. The explanation describes the model probability, not the final risk. That behaviour predates OpenBuild.
+
+**New closing step, "How well does it work?"**
+
+- **Placement:** it runs after the 10 scenes and is not added to `SCENES`. The audio test requires exactly 10 scenes, each with an MP3, and the hard rules forbid editing tests. So the existing scenes, their order, narration and audio are untouched.
+- **Content:** the step reads the AFTER precision, recall and F1 from `eval/RESULTS.md` when the demo runs. If the file cannot be read, it points to the file instead. It quotes failure case 3 from `docs/FAILURE_CASES.md` and states the limits.
+- **Audio and progress:** it has no narration audio. The progress caption now counts 11 steps.
+
+**Checks:**
+
+- The values read from `eval/RESULTS.md` matched the AFTER column exactly: `1.000 (28 of 28)`, `0.933 (28 of 30)` and `0.966`.
+- 41 tests passed.
+- Streamlit started headless on port 49184. Health returned `ok` and `GET /` returned HTTP 200. The server was stopped and no process was left.
+- A full demo run in AppTest (Fast, sound off) finished with 0 exceptions, no demo errors logged, and the "Demo complete" message.
