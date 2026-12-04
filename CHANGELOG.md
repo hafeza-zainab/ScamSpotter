@@ -8,6 +8,21 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 OpenBuild upgrade, on branch `openbuild-eval`. It is not tagged yet.
 
+### Evaluation
+
+- **Evaluation set:** `eval/messages.csv` has 50 fictional messages written for this evaluation, 30 scam and 20 genuine. **Kiro (an AI assistant) wrote them at the author's request**, because the author-written file was not available. The author did not write these messages.
+- **Results**, copied from `eval/RESULTS.md` (scam = positive; Medium or High counts as a scam prediction):
+
+  | Metric | BEFORE | AFTER |
+  |---|---|---|
+  | Precision | 1.000 (26 of 26) | 1.000 (28 of 28) |
+  | Recall | 0.867 (26 of 30) | 0.933 (28 of 30) |
+  | F1 | 0.929 | 0.966 |
+
+- **Failure cases:** `docs/FAILURE_CASES.md` analyses 3 misclassified messages: a polite Hinglish PIN request, an electricity-disconnection threat, and a "digital arrest" police impersonation.
+- **Rule fixes:** two fixes, `a83433a` (polite Hinglish request forms) and `6e2fde9` (electricity and bijli department impersonation). Each is described under "Changed" below and can be reverted on its own.
+- **Limits:** the set has only 50 messages from one author, and that author is an AI assistant. The AFTER numbers were tuned on the same set, so they are optimistic. These numbers are not real-world accuracy.
+
 ### Added
 
 - `eval/run_eval.py`: a local evaluation runner. It calls the app's existing `model.check_message()` on a labelled CSV and reports precision, recall, F1, a confusion matrix and every misclassified message, without retraining the model.

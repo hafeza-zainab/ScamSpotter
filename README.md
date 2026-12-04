@@ -117,6 +117,14 @@ For the AI OpenBuild hackathon, this project is split into pre-existing work and
 
 The model file and the 400-message training data were not changed. Kiro, an AI assistant, wrote the evaluation messages and did the later OpenBuild steps. See `docs/OPENBUILD_SUBMISSION.md` for the full disclosure. The evaluation results describe 50 fictional messages only. They are not real-world accuracy figures.
 
+## Version history
+
+- **v1.0.0**: the app as submitted to STEM2Connect (same commit as tag `pre-openbuild`).
+- **v1.1.0** (planned): the OpenBuild upgrade, with evaluation tooling, results, failure analysis and rule fixes.
+- **v1.2.0** (planned): an updated guided demo.
+
+Details are in [CHANGELOG.md](CHANGELOG.md).
+
 ## Limitations
 
 - The model learns from a small, synthetic dataset and may not recognize new scam tactics, local language variations, or misspellings.
