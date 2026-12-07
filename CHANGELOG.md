@@ -6,10 +6,17 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [v1.1.2] - 2026-12-04
+
+This release changes UI presentation only: the visible “What’s new” panel and the guided-demo closing-step wording. It does not change the classifier, rules, model artifact, training data, evaluation files or recorded evaluation results.
+
+### Added
+
+- Added an expanded “What’s new in this version?” panel above the guided-demo controls, comparing the current app with the earlier STEM2Connect version.
+
 ### Changed
 
-- Added a visible “What’s new” panel and made the guided-demo closing step explicitly compare this update with the earlier STEM2Connect version.
-- Regenerated the guided-demo narration with the `en-GB-SoniaNeural` British English voice.
+- Changed the guided-demo closing-step wording to identify what is new before showing the existing combined held-out numbers, known failure and limitations.
 
 ## [v1.1.1] - 2026-12-04
 
@@ -74,7 +81,8 @@ This is the app as submitted to STEM2Connect on 7 November. It is the same commi
 - README with an AI-tools disclosure.
 
 <!-- These links resolve once the tag and branch are pushed to GitHub. -->
-[Unreleased]: https://github.com/hafeza-zainab/ScamSpotter/compare/v1.1.1...main
+[Unreleased]: https://github.com/hafeza-zainab/ScamSpotter/compare/v1.1.2...main
+[v1.1.2]: https://github.com/hafeza-zainab/ScamSpotter/compare/v1.1.1...v1.1.2
 [v1.1.1]: https://github.com/hafeza-zainab/ScamSpotter/compare/v1.1.0...v1.1.1
 [v1.1.0]: https://github.com/hafeza-zainab/ScamSpotter/compare/v1.0.0...v1.1.0
 [v1.0.0]: https://github.com/hafeza-zainab/ScamSpotter/releases/tag/v1.0.0
