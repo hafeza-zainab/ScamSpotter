@@ -48,3 +48,25 @@ def test_seventy_nine_percent_with_one_flag_is_described_as_medium():
         "The local model gives this a 79% scam score; together with 1 red flag, "
         "this is rated Medium."
     )
+
+
+@pytest.mark.parametrize(
+    ("score_percent", "expected_article"),
+    [
+        (8, "an"),
+        (11, "an"),
+        (18, "an"),
+        (79, "a"),
+        (81, "an"),
+        (100, "a"),
+    ],
+)
+def test_percentage_uses_the_spoken_article(score_percent, expected_article):
+    model_score = score_percent / 100
+    risk = risk_from_score(combine_score(model_score, 0))
+
+    text = explain_in_simple_words([], model_score, risk)
+
+    assert text.startswith(
+        f"The local model gives this {expected_article} {score_percent}% scam score;"
+    )

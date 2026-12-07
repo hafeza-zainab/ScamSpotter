@@ -20,10 +20,15 @@ def explain_in_simple_words(
         )
 
     score_percent = round(max(0.0, min(1.0, model_score)) * 100)
+    article = (
+        "an"
+        if score_percent in {8, 11, 18} or 80 <= score_percent <= 89
+        else "a"
+    )
     if reasons:
         flag_word = "red flag" if len(reasons) == 1 else "red flags"
         opening = (
-            f"The local model gives this a {score_percent}% scam score; together with "
+            f"The local model gives this {article} {score_percent}% scam score; together with "
             f"{len(reasons)} {flag_word}, this is rated {risk_level}."
         )
         reason_text = " ".join(reasons[:2])
@@ -32,7 +37,7 @@ def explain_in_simple_words(
         return f"{opening} {reason_text} Verify through an official channel before acting."
 
     opening = (
-        f"The local model gives this a {score_percent}% scam score; with no detected "
+        f"The local model gives this {article} {score_percent}% scam score; with no detected "
         f"red flags, this is rated {risk_level}."
     )
     return (
