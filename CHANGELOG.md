@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [v1.1.4] - 2026-12-04
+
+Explanation text now states the displayed risk level instead of its own low/high wording, and uses the correct article before the score ('an 81%'). Template wording only; no classifier, rules, thresholds, data or evaluation changes.
+
 ## [v1.1.3] - 2026-12-04
 
 Demo narration only: scene 1 now explains what the app does before what changed; scene 6 states the explanation is a template, not AI. No classifier, rules, data or evaluation changes.
@@ -85,7 +89,8 @@ This is the app as submitted to STEM2Connect on 7 November. It is the same commi
 - README with an AI-tools disclosure.
 
 <!-- These links resolve once the tag and branch are pushed to GitHub. -->
-[Unreleased]: https://github.com/hafeza-zainab/ScamSpotter/compare/v1.1.3...main
+[Unreleased]: https://github.com/hafeza-zainab/ScamSpotter/compare/v1.1.4...main
+[v1.1.4]: https://github.com/hafeza-zainab/ScamSpotter/compare/v1.1.3...v1.1.4
 [v1.1.3]: https://github.com/hafeza-zainab/ScamSpotter/compare/v1.1.2...v1.1.3
 [v1.1.2]: https://github.com/hafeza-zainab/ScamSpotter/compare/v1.1.1...v1.1.2
 [v1.1.1]: https://github.com/hafeza-zainab/ScamSpotter/compare/v1.1.0...v1.1.1
