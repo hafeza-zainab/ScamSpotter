@@ -18,6 +18,9 @@ MESSAGE_SCENES = [
 def test_every_scene_has_narration_and_a_matching_filename():
     assert demo.VOICE == "en-GB-SoniaNeural"
     assert len(demo.SCENES) == 10
+    assert demo.SCENES[0]["caption"].startswith("What's new")
+    assert "What's new in this version?" in demo.SCENES[0]["narration"]
+    assert "did not transfer to the held-out set" in demo.SCENES[0]["narration"]
     for scene_number, scene in enumerate(demo.SCENES, start=1):
         assert scene["narration"].strip()
         audio_path = demo.scene_audio_path(scene_number)

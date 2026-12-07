@@ -44,8 +44,14 @@ def whats_new_markdown() -> str:
 # Keep these scenes as editable data so the demo story can be changed easily.
 SCENES = [
     {
-        "caption": "Welcome — this demo checks suspicious messages locally.",
-        "narration": "Welcome to ScamSpotter. This demo checks messages locally.",
+        "caption": "What's new: evaluation evidence, failure analysis, rule updates, and Sonia narration.",
+        "narration": (
+            "Welcome to ScamSpotter. What's new in this version? A visible update "
+            "summary, a seventy-message combined held-out evaluation, documented "
+            "failure cases, two rule improvements, and the Sonia narration you're "
+            "hearing now. The classifier and training data did not change, and the "
+            "development-set improvement did not transfer to the held-out set."
+        ),
         "message": None,
         "wait_time": 1.0,
     },

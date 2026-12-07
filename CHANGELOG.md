@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Changed
+
+- The guided demo now says what is new aloud in its opening `en-GB-SoniaNeural` narration.
+
 ## [v1.1.2] - 2026-12-04
 
 This release changes UI presentation only: the visible “What’s new” panel and the guided-demo closing-step wording. It does not change the classifier, rules, model artifact, training data, evaluation files or recorded evaluation results.
