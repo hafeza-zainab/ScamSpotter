@@ -73,5 +73,9 @@ def test_cached_result_renders_explanation_without_reanalysis(monkeypatch):
     result_view.render_result("Share OTP", FakeContainer(), analysis=cached_analysis)
 
     assert checkbox_keys == ["simple_explanation"]
-    assert any("local model gives this a 82%" in text for text in ui_messages)
+    assert any(
+        "82% scam score; together with 1 red flag, this is rated Medium." in text
+        for text in ui_messages
+    )
+    assert not any("which is high" in text.lower() for text in ui_messages)
     assert "Result" in ui_messages

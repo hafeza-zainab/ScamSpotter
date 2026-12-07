@@ -109,7 +109,7 @@ def render_result(
             if show_explanation:
                 st.markdown("☑ **Explain in simple words**")
         if explanation_on:
-            st.info(explain_in_simple_words(flags, model_probability))
+            st.info(explain_in_simple_words(flags, model_probability, risk))
 
         st.subheader("What should I do?")
         advice = [
