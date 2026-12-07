@@ -6,9 +6,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
-### Changed
+## [v1.1.3] - 2026-12-04
 
-- The guided demo now says what is new aloud in its opening `en-GB-SoniaNeural` narration.
+Demo narration only: scene 1 now explains what the app does before what changed; scene 6 states the explanation is a template, not AI. No classifier, rules, data or evaluation changes.
 
 ## [v1.1.2] - 2026-12-04
 
@@ -85,7 +85,8 @@ This is the app as submitted to STEM2Connect on 7 November. It is the same commi
 - README with an AI-tools disclosure.
 
 <!-- These links resolve once the tag and branch are pushed to GitHub. -->
-[Unreleased]: https://github.com/hafeza-zainab/ScamSpotter/compare/v1.1.2...main
+[Unreleased]: https://github.com/hafeza-zainab/ScamSpotter/compare/v1.1.3...main
+[v1.1.3]: https://github.com/hafeza-zainab/ScamSpotter/compare/v1.1.2...v1.1.3
 [v1.1.2]: https://github.com/hafeza-zainab/ScamSpotter/compare/v1.1.1...v1.1.2
 [v1.1.1]: https://github.com/hafeza-zainab/ScamSpotter/compare/v1.1.0...v1.1.1
 [v1.1.0]: https://github.com/hafeza-zainab/ScamSpotter/compare/v1.0.0...v1.1.0
